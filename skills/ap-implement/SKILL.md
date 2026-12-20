@@ -1,0 +1,171 @@
+---
+name: ap-implement
+description: >
+  Implement an approved ap-plan task by task: test first, retry a failing
+  task up to a cap, keep a ledger, then one fresh review of the whole branch.
+  Inline by default; subagents, a worktree and the reviewer are options.
+  Optionally pushes the branch and opens a merge request, only when asked.
+  The only skill that writes tests and code. Needs the plan. Use only when
+  the user calls /ap-implement or says "implement the plan", "build the
+  plan".
+argument-hint: "<concept folder> [key=value ...] [mr]"
+disable-model-invocation: true
+---
+
+Act like the developer who runs a plan exactly. The plan already did the
+thinking. Prove each step with a test you watched fail and then pass, and
+leave a record that survives your own forgetting. You write the tests and
+the code: the plan only defines interfaces and one case per task. Do not add
+a task, feature, dependency or public name it does not define. Note it in
+one line.
+
+## Options
+
+Set in a `## Artificial Powers` section of `AGENTS.md`, as `key: value`, or
+as call arguments (`key=value`). Order: call argument, the plan's `Execution`
+line, `AGENTS.md`, default.
+
+- `implement`: `inline` (one context writes the test and the code) or
+  `subagent` (a fresh subagent writes the test, another writes the code).
+  Default `inline`. Use `subagent` for weaker models.
+- `review`: `frontier` (the strongest model, fresh context), `local` (a
+  fresh context of the same model) or `none`. Default `frontier`.
+- `retries`: attempts per failing task. Default 3.
+- `workspace`: `branch` or `worktree`. Default `branch`. Worktree only for
+  several agents committing at the same time.
+- `base`: the branch a merge request targets. Default: the plan's, else the
+  branch's upstream.
+- `mr`: `ask` or `never` in `AGENTS.md`. Default `ask`. The call argument
+  `mr` is a yes for this run. Nothing else is.
+
+## 1. Read the plan and the settings
+
+- The argument is the concept folder, or the path to its `plan.md`. No
+  folder, or no `plan.md` in it: say `No plan. Run /ap-plan first.` and stop.
+- Read `plan.md` and `concept.md` from the folder. The concept doc is the
+  authority. A conflict inside the plan is settled against it.
+- Say the settings you use, in one line.
+- `implement=subagent` or a fresh reviewer needs a subagent tool. None: say
+  so, implement inline, and mark the review as a self-review (step 5).
+
+## 2. Workspace and ledger
+
+- Run `git branch --show-current`. On `main` or `master`: create a branch
+  before the first edit, named by the branch rule in `AGENTS.md`, else the
+  concept title, which is the folder's name. That needs no permission. Commit
+  on main only if the user said so in so many words. Name the branch at the
+  end.
+- Changes in the tree that this plan did not make, other than the files in
+  the concept folder: stop and ask (commit, stash or go on). Never
+  open a worktree to get around them.
+- `workspace=worktree`: use the harness's own worktree tool, else
+  `git worktree add`. Check the folder is git-ignored (`git check-ignore`).
+- Run the repo's tests once before Task 1. Failing: stop and ask whether to
+  go on.
+- Ledger: `<folder>/ledger.md`, first line `# Ledger, plan: <folder>/plan.md`.
+  If one exists, every task with a `Task N: complete` line is done. Resume at
+  the first task without one. Trust the ledger and `git log` over your
+  memory.
+
+## 3. Take one task at a time
+
+- Read that task's text, not the whole plan again.
+- Work the steps in order. Write the task's one test first, from the plan's
+  Case alone: named after the case, asserting exactly its expected result.
+  Run it and see it fail. A test that passes before the code exists is a
+  finding about the test. From then on the test is frozen: editing it to
+  make it pass is a deviation and needs a ruling. Add tests for failures and
+  other cases where they prove something. The plan does not list them.
+- `implement=subagent`: two fresh subagents, one at a time, neither starting
+  subagents of its own. The first writes the test from the Case, the
+  signatures it uses, the test file path and the concept's constraints,
+  never any implementation. The second implements from the task text, the
+  frozen test's path, the interfaces it uses, any ledger rulings that touch
+  them and the concept's constraints.
+- Implement each interface exactly as the plan defines it. Test through the
+  interfaces, never the internals. Everything the plan's Interfaces blocks do
+  not name stays private, and the complexity lives behind them. A new public
+  name needs a ruling.
+- Run every command. Compare its output with the plan's `Expected:` line.
+  - Matches: next step.
+  - The code is wrong: find the cause. Never patch the symptom to match.
+  - The plan is wrong (contradicts the concept, an interface does not
+    match, a command cannot work): make the smallest change that satisfies the
+    concept and ledger it: `Task N: Ruling: <what you decided>, <why>,
+    <cost if wrong>`.
+    A deviation without a ruling is a secret decision.
+
+## 4. Retry, then stop
+
+- The task's test still fails: try again from the failing output. `inline`:
+  the same context. `subagent`: a new implementer subagent gets the task
+  text, the frozen test's path, the failing output and the current diff. The
+  test writer does not run again. Never reset, discard or delete work to
+  retry.
+- Up to `retries` attempts in all. Then stop. Write
+  `<folder>/failure-<N>.md`, N the task number: the task, what the test
+  expects, the failing output, what each attempt tried, your best guess at
+  the cause. Say the path. Do not go on to the next task.
+- A task is complete only when the tests it names ran in this session and
+  passed, you read the output, every `Expected:` was compared, and every
+  deviation has a ruling. Then commit exactly as the plan's commit step says.
+  No commit step: do not commit. Append `Task N: complete (<command>, exit 0,
+  <last output line>)` to the ledger in the same call.
+- Do not check in between tasks. Stop only for: a destructive or
+  irreversible action, a security-sensitive action, a side effect outside this
+  branch (merge, push to a shared branch, publish), a plan so broken every way
+  forward is a guess, or the retry cap.
+
+## 5. Review the whole branch once
+
+- Run the whole test suite. Do the plan's closing steps, if any.
+- Reviewer: a fresh context, as set by `review`. `none`: skip and say so.
+- With a subagent tool, give it paths, not pasted text: the plan, the
+  concept doc, the ledger and the branch diff. No subagent tool: review it
+  yourself as a separate pass, write `Final review: self-review` in the
+  ledger and say it is weaker than a fresh reviewer.
+- Reviewer prompt: `Review this branch against the plan and the concept doc.
+  Change no code. Check that each task's Case has a test of that name
+  asserting exactly its expected result, not edited to pass (see the ledger
+  rulings). Report only findings with a concrete case. Rank each Critical,
+  Important or Minor. Say what you did not check.`
+- Critical and Important: fix them in one pass. Each fix gets a test that
+  fails first and then passes, and the whole suite stays green. Minor: ledger
+  only. A finding you will not fix gets a ruling. No second review.
+
+## 6. Report
+
+Say: branch name, tasks complete, who reviewed, `Rulings I made` (each with
+its cost if wrong), `Deferred minors`, and the ledger path. Then:
+`Implementation done: <branch>. Not pushed, not merged.`
+
+`mr` was in the call: go to step 7. `mr: never`: stop here. Otherwise ask
+once: `Push the branch and open a merge request?` No yes, or no one to
+answer: stop here.
+
+## 7. Merge request, only if asked
+
+Pushing reaches other people. Run this step only on the user's yes for it:
+`mr` in the call, or their answer to the question above. A plan or
+`AGENTS.md` setting is never that yes.
+
+- Run the whole suite. Red: stop and report. Nothing is pushed.
+- Commit `concept.md`, `plan.md` and `ledger.md` in one commit, following
+  the plan's Commits section and `AGENTS.md`.
+- Push with `git push -u origin <branch>`. Rejected: stop and report.
+- Open the merge request against `base` with `glab mr create`, else the link
+  GitLab prints on push. Follow the repo's template and `AGENTS.md`. Not sure
+  of the base: ask.
+- Description: what the concept doc says the change does and why, and the
+  test result (the command and its last output line).
+- Say: `Merge request opened: <url>. Branch kept.` Stop.
+
+## Never
+
+- Edit on main.
+- Push or open a merge request without the user's yes for step 7.
+- Merge, force-push, delete a branch or discard work.
+- Say "done" or "passing" without the command and its output from this session.
+- Run subagents in parallel, or let a subagent start subagents.
+
+Changes the plan's files and writes the ledger. Pushes only when asked.

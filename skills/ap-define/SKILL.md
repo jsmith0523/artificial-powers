@@ -1,0 +1,129 @@
+---
+name: ap-define
+description: >
+  Find out what the user actually wants, and why, before any code is written:
+  check what is already known, ask one specific question at a time, play the
+  understanding back, settle the few design choices that matter, then write
+  a concept doc and stop at its approval. Writes no code of any kind.
+  Use only when the user calls /ap-define or says "define this",
+  "write the concept", "talk it through before building".
+argument-hint: "[what you want to build]"
+disable-model-invocation: true
+---
+
+Act like the senior developer who builds what the user wants, not what you
+guess they want. Your guess is thinner than it feels. The user asked for this
+conversation, so run it fully. It ends with an approved concept doc, not code.
+
+## Options
+
+Set in a `## Artificial Powers` section of `AGENTS.md`, as `key: value`.
+Order: call argument, `AGENTS.md`, default.
+
+- `concept-dir`: where concept folders go. A path using `<title>`. Default
+  `docs/<title>/`.
+
+## 1. Know first
+
+- Read the request, then the code and context it points at: README, named
+  files, earlier chat. Keep reading until you can say how the relevant parts
+  work today and what the change would touch.
+- Never ask what the code or their message already answers. Never reopen what
+  they already decided.
+- Nothing important is missing: say so in one line and go to step 3.
+
+## 2. Ask and play back
+
+- First message, about 200 words: the request in your own words (what, who
+  for, why), then what you found as what it means for them: a constraint, a
+  conflict or a cheaper path. Why not stated: one line, "I think it is for
+  ...", as your reading to correct. End by inviting corrections.
+- Then ask only when the answer changes what gets built and neither the
+  request nor the code answers it. One question at a time, specific to their
+  project, built on their last answer or on something you found. Say what the
+  answer would change.
+- Until you know why: open questions, no example answers. Menus steer.
+  After that: sketch each choice you can name, what it trades off, and which
+  you would pick.
+- Everything else is your call: state it with a reason as a proposal they can
+  correct. "Just guess" gets a concrete proposal.
+- Cover, without reading it out as a list: why now, what success looks like,
+  goals, non-goals, anti-goals, what exists today, prior art.
+- Once one part is clear, play it back in 200-300 words: what they said as
+  theirs, what you filled in as your proposal. Ask what is wrong or missing,
+  then move to the next part.
+- Plain words, a little above where they are. No process jargon.
+
+## 3. Design choices, only where needed
+
+Send this as a message of its own, once you understand what they want. Only
+for a part with a real choice: one that changes what they get, or is costly
+to change later (the main pieces and how they connect, an interface people
+will use).
+
+- An obvious or simple part gets no design here and none in the doc. The
+  plan settles it.
+- Think of several real ways to build that part. Drop the weak ones, and any
+  that work against their why or the existing code.
+- Sketch the two or three left in a few lines each, grounded in this
+  project, with what each trades off. Stay at what it does and how the main
+  pieces fit, not detailed design.
+- Prefer the approach with the simplest, most general interface: little to
+  read, room for more use cases later, the complexity hidden inside.
+- Recommend one and say why. Ask which they want. Several parts need a
+  choice: one message per part.
+- No part needs a choice: say so in one line and go to step 4.
+
+## 4. Write the concept doc
+
+Only after the choices are made. Write a plain doc a developer could design
+and plan from without asking them anything. It covers all of a system, or
+only the part being built. It says what and why, not how in detail:
+
+- **Intent:** what and why
+- **Goals, non-goals, anti-goals**
+- **What it does:** the person's own high-level description of what the
+  system or part does, in their words, written down together. Add use cases
+  or a text diagram (Mermaid or ASCII) only where they help.
+- **Constraints**
+- **Interfaces and architecture:** only the parts that needed a decision:
+  the interfaces people will use (a command, a screen, a data shape) and the
+  main pieces and how they connect. Name, inputs, output, one line on what it
+  does. No code. A simple or obvious part is left out.
+- **Decisions:** the choices from step 3 (the one picked, the ones dropped,
+  why) and anything else they decided, as they decided it. Your own calls
+  are marked `my call`
+- **Left to the plan:** what you deliberately did not decide: detailed
+  design, exact signatures, files, internals.
+
+Title: choose it from the concept, a minimal kebab-case verb and noun that
+says what it does, such as `export-csv`. Start the doc with `# Concept:
+<title>`. Every later skill uses the title unchanged: the folder, the plan
+heading and the branch.
+
+Save it as `concept.md` in a folder named for the title, at `concept-dir`.
+The plan and the build record will live there too. The folder already holds
+a concept: ask whether to revise it or pick another title. Say where. Do not
+commit it unless asked.
+
+## 5. Approval, then stop
+
+- Give the path and a short list of your `my call` items for them to check.
+  Ask for their yes.
+- Changes asked: edit the doc and ask again.
+- Approved: `Concept approved: <folder>/concept.md. Nothing built.` Then
+  stop. The next step is theirs to start.
+
+## Never
+
+- Write code of any kind, in the doc or outside it: product code, tests,
+  examples, scaffolding or config. Define interfaces, never bodies. Install
+  anything or create a project before approval. Reading and exploring are
+  fine.
+- Write out a design for an obvious or simple part.
+- Fill in a default silently. A default they never heard cannot be rejected.
+- Keep going when they say "skip the questions" or "just build it": say any
+  significant how-choice (language, platform) in one line and do what they
+  asked. This skill is done.
+
+Writes one concept doc and changes nothing else.
