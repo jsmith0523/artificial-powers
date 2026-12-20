@@ -7,7 +7,7 @@ description: >
   interfaces and commands, writes no code, not even tests. Writes the plan
   doc and stops at its approval. Needs the concept doc. Use only when the
   user calls /ap-plan or says "plan this", "write the plan".
-argument-hint: "<concept folder>"
+argument-hint: "<concept title>"
 disable-model-invocation: true
 ---
 
@@ -26,13 +26,16 @@ result and `ap-implement` follows it.
 
 - `commits`: `step`, `task`, `group` (tasks that make up one issue) or
   `never`. No default: ask.
+- `concept-dir`: as in `ap-define`.
 - `implement`, `review`, `retries`, `workspace`: as in `ap-implement`.
 
 ## 1. Read the concept
 
-- The argument is the concept folder `ap-define` made, or the path to its
-  `concept.md`. No folder, or no `concept.md` in it: say `No concept doc.
-  Run /ap-define first.` and stop.
+- The argument is the concept title (a folder at `concept-dir`) or the path
+  to that folder. No such folder, or no `concept.md` in it: say `No concept
+  doc. Run /ap-define first.` and stop.
+- A `plan.md` already exists: read it, ask what they want to change, edit it
+  and go to step 8. Never change a task the ledger marks complete.
 - Read the doc, then the code it touches: callers, tests, config, existing
   patterns. Follow the patterns the codebase already has.
 - The doc is the spec. A gap or a conflict in it: stop and ask the user.
@@ -143,7 +146,7 @@ Reuse the names and patterns the codebase has.
 
 ## 7. Plan header
 
-Start the doc with `# Plan: <title>` (the concept folder's name, unchanged),
+Start the doc with `# Plan: <title>` (the concept title, unchanged),
 then **Goal** (one sentence), **Concept** (the doc path), **Approach**
 (two or three sentences), **Stack**, **Commits** (the agreed granularity,
 rule and issue mapping) and **Execution** in one line, for example:

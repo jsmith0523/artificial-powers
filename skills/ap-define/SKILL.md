@@ -4,10 +4,10 @@ description: >
   Find out what the user actually wants, and why, before any code is written:
   check what is already known, ask one specific question at a time, play the
   understanding back, settle the few design choices that matter, then write
-  a concept doc and stop at its approval. Writes no code of any kind.
-  Use only when the user calls /ap-define or says "define this",
+  a concept doc and stop at its approval. Writes no code of any kind. Given
+  an existing concept title, reopens that concept to revise it. Use only when the user calls /ap-define or says "define this",
   "write the concept", "talk it through before building".
-argument-hint: "[what you want to build]"
+argument-hint: "[what you want to build | concept title]"
 disable-model-invocation: true
 ---
 
@@ -25,6 +25,10 @@ Order: call argument, `AGENTS.md`, default.
 
 ## 1. Know first
 
+- The argument is a concept title (a folder at `concept-dir` that holds
+  `concept.md`) or a description of what to build. A title: read that concept
+  doc, ask what they want to change, edit it, and go to step 5. Go back to
+  an earlier step only if the change needs it.
 - Read the request, then the code and context it points at: README, named
   files, earlier chat. Keep reading until you can say how the relevant parts
   work today and what the change would touch.
@@ -102,8 +106,8 @@ says what it does, such as `export-csv`. Start the doc with `# Concept:
 heading and the branch.
 
 Save it as `concept.md` in a folder named for the title, at `concept-dir`.
-The plan and the build record will live there too. The folder already holds
-a concept: ask whether to revise it or pick another title. Say where. Do not
+The plan and the build record will live there too. A new request whose title
+is taken: ask whether to revise that concept or pick another title. Say where. Do not
 commit it unless asked.
 
 ## 5. Approval, then stop

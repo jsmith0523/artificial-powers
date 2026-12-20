@@ -14,13 +14,19 @@ name. None of them starts on its own.
 
 | Skill | You say | It does | It writes |
 |---|---|---|---|
-| `ap-define` | what you want to build | Asks questions one at a time, plays your answers back, settles the few design choices that matter. Stops at your approval. | `concept.md` |
-| `ap-plan` | the concept folder | Turns the concept into files, exact interface definitions and tasks, with one test case per task. Stops at your approval. | `plan.md` |
-| `ap-implement` | the concept folder | Writes the test, then the code, task by task. Retries a failing task up to a cap, then stops. One fresh review of the whole branch at the end. Pushes and opens a merge request only if you ask. | code, tests, `ledger.md`, `failure-<N>.md` |
+| `ap-define` | what you want to build, or a concept title to revise | Asks questions one at a time, plays your answers back, settles the few design choices that matter. Stops at your approval. | `concept.md` |
+| `ap-plan` | the concept title | Turns the concept into files, exact interface definitions and tasks, with one test case per task. Stops at your approval. | `plan.md` |
+| `ap-implement` | the concept title | Writes the test, then the code, task by task. Retries a failing task up to a cap, then stops. One fresh review of the whole branch at the end. Pushes and opens a merge request only if you ask. | code, tests, `ledger.md`, `failure-<N>.md` |
 
-All files for one piece of work live in one folder named for the concept, such
-as `docs/export-csv/`. The same title is used for the plan heading and the
-branch.
+Every concept gets a short title, such as `export-csv`. You pass that title to
+the next skill. All files for one piece of work live in one folder named for
+the title, such as `docs/export-csv/`, and the same title names the plan
+heading and the branch.
+
+You can run any skill again after it has written its file, in the same session
+or a later one. `ap-define export-csv` reopens the concept to revise it,
+`ap-plan export-csv` revises the plan, and `ap-implement export-csv` resumes
+from its ledger. You decide when you are ready to move on.
 
 Only `ap-implement` writes code. `ap-define` and `ap-plan` define interfaces
 (signatures, never bodies) and one plain-sentence test case per task. This keeps
@@ -30,9 +36,9 @@ cheaper model can implement.
 ## How to use them
 
 1. `/ap-define build a CSV export for reports`. Answer its questions. Review
-   `concept.md`. Say yes.
-2. `/ap-plan docs/export-csv`. Review `plan.md`. Say yes.
-3. `/ap-implement docs/export-csv`. It works on a branch and leaves the result
+   `concept.md`. Say yes. It names the concept, for example `export-csv`.
+2. `/ap-plan export-csv`. Review `plan.md`. Say yes.
+3. `/ap-implement export-csv`. It works on a branch and leaves the result
    for you to review. Add `mr` to also push the branch and open a GitLab merge
    request.
 
@@ -45,16 +51,35 @@ section of your repo's `AGENTS.md`, as `key: value` lines. This lets each
 repository decide how it works. Order of precedence: call argument, the plan's
 `Execution` line, `AGENTS.md`, default.
 
-| Key | Values | Default |
-|---|---|---|
-| `concept-dir` | path using `<title>` | `docs/<title>/` |
-| `commits` | `step`, `task`, `group`, `never` | asked by `ap-plan` |
-| `implement` | `inline`, `subagent` | `inline` |
-| `review` | `frontier`, `local`, `none` | `frontier` |
-| `retries` | number of attempts | `3` |
-| `workspace` | `branch`, `worktree` | `branch` |
-| `base` | branch for the merge request | the plan's, else upstream |
-| `mr` | `ask`, `never` | `ask` |
+Each option decides one thing about how the skills work. The default applies
+when nothing else sets it.
+
+- **`concept-dir`**: where each concept's files are kept. A path that uses
+  `<title>`. Default `docs/<title>/`. Set it if your repo keeps documents
+  elsewhere.
+- **`commits`**: when `ap-implement` commits. `step` commits after every step of
+  a task, `task` after every task, `group` after a group of tasks that make up
+  one GitLab issue, and `never` leaves all commits to you. There is no default:
+  `ap-plan` asks, because the right choice depends on how your issues are
+  split. The commit message rule itself is read from `AGENTS.md`.
+- **`implement`**: how much context separates the test from the code. `inline`
+  has one context write the test and then the code. `subagent` has one fresh
+  subagent write the test and another fresh one write the code, and each retry
+  gets a new implementer. Use `subagent` for weaker open-weight models, at a
+  higher token cost. Default `inline`.
+- **`review`**: who reviews the whole branch, once, at the end. `frontier` uses
+  the strongest model available in a fresh context, `local` uses a fresh context
+  of the same model, and `none` skips the review. Default `frontier`.
+- **`retries`**: how many attempts a failing task gets before the skill stops
+  and writes a failure note. Default `3`.
+- **`workspace`**: where the work happens. `branch` is a normal branch in your
+  checkout. `worktree` is a separate checkout, only needed when several agents
+  commit at the same time. Default `branch`.
+- **`base`**: the branch a merge request targets. Default: the plan's, else the
+  branch's upstream.
+- **`mr`**: whether `ap-implement` offers to push and open a merge request at
+  the end. `ask` asks once and `never` does not ask. Default `ask`. The only
+  yes is the `mr` argument on the call, so a setting can never push for you.
 
 `ap-plan` offers to save the options you answer to `AGENTS.md`. It only writes
 the file if you say yes. The skills also read your commit message rule and
@@ -62,31 +87,24 @@ branch naming rule from `AGENTS.md`.
 
 ### Install
 
-Copy the folders in `skills/` into `~/.claude/skills/` (all projects) or
-`.claude/skills/` (one project). Each skill sets `disable-model-invocation`, so
-Claude never loads one unless you call it. If you rename or remove a skill,
-delete the old folder.
+**Claude Code.** Copy the folders in `skills/` into `~/.claude/skills/` (all
+projects) or `.claude/skills/` (one project). Each skill sets
+`disable-model-invocation`, so Claude never loads one unless you call it. If you
+rename or remove a skill, delete the old folder.
+
+**Pi.** Install the repo as a package:
+
+```
+pi install git:github.com/jsmith0523/artificial-powers
+```
+
+Pi finds the `SKILL.md` files in the `skills/` folder. It clones the repo to
+`~/.pi/agent/git/`, or `.pi/git/` with a project install. Pin a version with a
+git tag, as in `...artificial-powers@v1`. To install by hand instead, copy the
+folders in `skills/` into `~/.pi/agent/skills/`. In Pi you call a skill as
+`/skill:ap-define`, with its arguments after the name.
 
 ## Design decisions
-
-### Why ponytail-style skills
-
-The skills follow the structure of [ponytail](https://github.com/DietrichGebert/ponytail):
-one `SKILL.md` per job, a description that lists the trigger phrases and the
-boundary, numbered sections, terse imperative rules, fixed output lines, and a
-`Never` list.
-
-- **Less token usage.** A skill is loaded into context every time it runs.
-  Short rules cost less to load and leave more room for the code. Every
-  section had to earn its words, and the three skills were trimmed more than
-  once for that reason.
-- **Steer, don't make foolproof.** The skills say what to do, in what order, and
-  where to stop. They do not try to list every way things can go wrong. A
-  capable model follows direction well. A rulebook that covers every case is
-  long, hard to keep consistent, and still misses cases. When something fails,
-  the skill stops and says so instead of guessing.
-- **Explicit boundaries.** Each skill ends by saying what it changes. Anything
-  that reaches other people (push, merge request) needs your yes in that run.
 
 ### Why a superpowers-style workflow, but lighter
 
@@ -106,6 +124,25 @@ full set was heavier than I wanted, so the differences are:
   per task, not code. All tests and code are written in `ap-implement`.
 - **The concept doc is requirements-level.** It is written with you, in your
   words, and leaves detailed design to the plan.
+
+### Why ponytail-style skills
+
+The skills follow the structure of [ponytail](https://github.com/DietrichGebert/ponytail):
+one `SKILL.md` per job, a description that lists the trigger phrases and the
+boundary, numbered sections, terse imperative rules, fixed output lines, and a
+`Never` list.
+
+- **Less token usage.** A skill is loaded into context every time it runs.
+  Short rules cost less to load and leave more room for the code. Every
+  section had to earn its words, and the three skills were trimmed more than
+  once for that reason.
+- **Steer, don't make foolproof.** The skills say what to do, in what order, and
+  where to stop. They do not try to list every way things can go wrong. A
+  capable model follows direction well. A rulebook that covers every case is
+  long, hard to keep consistent, and still misses cases. When something fails,
+  the skill stops and says so instead of guessing.
+- **Explicit boundaries.** Each skill ends by saying what it changes. Anything
+  that reaches other people (push, merge request) needs your yes in that run.
 
 ### Choices that follow from research
 

@@ -8,7 +8,7 @@ description: >
   The only skill that writes tests and code. Needs the plan. Use only when
   the user calls /ap-implement or says "implement the plan", "build the
   plan".
-argument-hint: "<concept folder> [key=value ...] [mr]"
+argument-hint: "<concept title> [key=value ...] [mr]"
 disable-model-invocation: true
 ---
 
@@ -25,6 +25,7 @@ Set in a `## Artificial Powers` section of `AGENTS.md`, as `key: value`, or
 as call arguments (`key=value`). Order: call argument, the plan's `Execution`
 line, `AGENTS.md`, default.
 
+- `concept-dir`: as in `ap-define`.
 - `implement`: `inline` (one context writes the test and the code) or
   `subagent` (a fresh subagent writes the test, another writes the code).
   Default `inline`. Use `subagent` for weaker models.
@@ -40,8 +41,9 @@ line, `AGENTS.md`, default.
 
 ## 1. Read the plan and the settings
 
-- The argument is the concept folder, or the path to its `plan.md`. No
-  folder, or no `plan.md` in it: say `No plan. Run /ap-plan first.` and stop.
+- The argument is the concept title (a folder at `concept-dir`) or the path
+  to that folder. No such folder, or no `plan.md` in it: say `No plan. Run
+  /ap-plan first.` and stop.
 - Read `plan.md` and `concept.md` from the folder. The concept doc is the
   authority. A conflict inside the plan is settled against it.
 - Say the settings you use, in one line.
@@ -65,7 +67,8 @@ line, `AGENTS.md`, default.
 - Ledger: `<folder>/ledger.md`, first line `# Ledger, plan: <folder>/plan.md`.
   If one exists, every task with a `Task N: complete` line is done. Resume at
   the first task without one. Trust the ledger and `git log` over your
-  memory.
+  memory. A `failure-<N>.md` for that task: read it first. Every task
+  complete: go to step 5.
 
 ## 3. Take one task at a time
 
