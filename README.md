@@ -35,14 +35,77 @@ cheaper model can implement.
 
 ## How to use them
 
-1. `/ap-define build a CSV export for reports`. Answer its questions. Review
-   `concept.md`. Say yes. It names the concept, for example `export-csv`.
-2. `/ap-plan export-csv`. Review `plan.md`. Say yes.
-3. `/ap-implement export-csv`. It works on a branch and leaves the result
-   for you to review. Add `mr` to also push the branch and open a GitLab merge
-   request.
+Open your project in your coding agent and run the three skills in order. Each
+one does one job, writes one kind of file, and stops. You review the file and
+start the next step yourself. Nothing is built until step 3.
 
-Each skill stops and says what to run next. You start every step.
+**Before you start (optional).** Add a `## Artificial Powers` section to your
+repo's `AGENTS.md` if you want to set how the skills work (see Options below).
+Put your commit message rule and branch naming rule in `AGENTS.md` too, and the
+skills will follow them.
+
+### 1. Define the concept: `/ap-define build a CSV export for reports`
+
+Describe what you want, in a sentence or a paragraph.
+
+- The skill reads your code, then tells you what it understood and what it
+  found. It asks one question at a time, and only what the code and your
+  message do not already answer.
+- It plays your answers back in short chunks so you can correct them.
+- Only where a part has a real choice, it sketches two or three approaches and
+  recommends one. Simple parts get no design.
+- It writes `concept.md`: what you want and why, goals and non-goals, what the
+  system does, the interfaces and main pieces, and your decisions. Anything it
+  decided itself is marked `my call`, so you can check those first.
+- It names the concept with a short title, such as `export-csv`, and saves the
+  file in `docs/export-csv/`.
+
+You approve by saying yes. It writes no code. To change the concept later, run
+`/ap-define export-csv` again.
+
+### 2. Plan the work: `/ap-plan export-csv`
+
+Give it the concept title.
+
+- The skill reads `concept.md` and the code, and asks how you want to commit:
+  after every step, every task, a group of tasks that make up one issue, or
+  never. It asks which GitLab issue each commit belongs to, and for any
+  execution settings you have not already set.
+- It writes `plan.md`: the files to touch, the exact interface definitions
+  (signatures only), and a list of small tasks. Each task has one test case
+  that describes the main success flow.
+- It lists its own `my call` decisions for you to check, then asks for your yes.
+- It offers to save the answers it asked you for to `AGENTS.md`, and only does
+  so if you agree.
+
+It writes no code and no tests. To change the plan, run `/ap-plan export-csv`
+again.
+
+### 3. Implement the plan: `/ap-implement export-csv`
+
+Give it the concept title again.
+
+- The skill creates a branch if you are on `main`, and runs your tests once to
+  get a baseline.
+- For each task, it writes the test from the plan's case first and watches it
+  fail. Then it writes the code and watches the test pass. It commits as the
+  plan says.
+- If a task's test keeps failing, it retries up to the retry limit, then stops
+  and writes a `failure-<N>.md` note. It never resets or deletes your work to
+  retry.
+- It records each finished task in `ledger.md`. If you stop and run it again, it
+  picks up at the first unfinished task.
+- At the end, a fresh reviewer checks the whole branch once. Serious findings
+  are fixed, and the rest are noted in the ledger.
+- It reports what it did and asks whether to push the branch and open a GitLab
+  merge request. Add `mr` to the call to say yes in advance. It never pushes
+  or merges without that yes.
+
+### Moving between steps
+
+You decide when to move on. Run a skill again with the same title to revise its
+file, or to resume `ap-implement`. If a skill says something is missing (for
+example, `No plan. Run /ap-plan first.`), run the earlier step first.
 
 ### Options
 
