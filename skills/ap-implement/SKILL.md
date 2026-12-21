@@ -3,7 +3,7 @@ name: ap-implement
 description: >
   Implement an approved ap-plan task by task: test first, retry a failing
   task up to a cap, keep a ledger, then one fresh review of the whole branch.
-  Inline by default; subagents, a worktree and the reviewer are options.
+  Inline by default; subagents, parallel tasks and the reviewer are options.
   Optionally pushes the branch and opens a merge request, only when asked.
   The only skill that writes tests and code. Needs the plan. Use only when
   the user calls /ap-implement or says "implement the plan", "build the
@@ -26,14 +26,14 @@ as call arguments (`key=value`). Order: call argument, the plan's `Execution`
 line, `AGENTS.md`, default.
 
 - `concept-dir`: as in `ap-define`.
-- `implement`: `inline` (one context writes the test and the code) or
-  `subagent` (a fresh subagent writes the test, another writes the code).
-  Default `inline`. Use `subagent` for weaker models.
+- `implement`: `inline` (one context writes the test and the code),
+  `subagent` (a fresh subagent writes the test, another writes the code) or
+  `parallel` (`subagent`, with tasks the plan marks independent run at the
+  same time, each in its own worktree). Default `inline`. Use `subagent`
+  for weaker models.
 - `review`: `frontier` (the strongest model, fresh context), `local` (a
   fresh context of the same model) or `none`. Default `frontier`.
 - `retries`: attempts per failing task. Default 3.
-- `workspace`: `branch` or `worktree`. Default `branch`. Worktree only for
-  several agents committing at the same time.
 - `base`: the branch a merge request targets. Default: the plan's, else the
   branch's upstream.
 - `mr`: `ask` or `never` in `AGENTS.md`. Default `ask`. The call argument
@@ -47,10 +47,11 @@ line, `AGENTS.md`, default.
 - Read `plan.md` and `concept.md` from the folder. The concept doc is the
   authority. A conflict inside the plan is settled against it.
 - Say the settings you use, in one line.
-- `implement=subagent` or a fresh reviewer needs a subagent tool. None: say
-  so, implement inline, and mark the review as a self-review (step 5).
+- `implement=subagent`, `parallel` or a fresh reviewer needs a subagent
+  tool. None: say so, implement inline, and mark the review as a
+  self-review (step 5).
 
-## 2. Workspace and ledger
+## 2. Branch and ledger
 
 - Run `git branch --show-current`. On `main` or `master`: create a branch
   before the first edit, named by the branch rule in `AGENTS.md`, else the
@@ -58,10 +59,7 @@ line, `AGENTS.md`, default.
   on main only if the user said so in so many words. Name the branch at the
   end.
 - Changes in the tree that this plan did not make, other than the files in
-  the concept folder: stop and ask (commit, stash or go on). Never
-  open a worktree to get around them.
-- `workspace=worktree`: use the harness's own worktree tool, else
-  `git worktree add`. Check the folder is git-ignored (`git check-ignore`).
+  the concept folder: stop and ask (commit, stash or go on).
 - Run the repo's tests once before Task 1. Failing: stop and ask whether to
   go on.
 - Ledger: `<folder>/ledger.md`, first line `# Ledger, plan: <folder>/plan.md`.
@@ -79,12 +77,22 @@ line, `AGENTS.md`, default.
   finding about the test. From then on the test is frozen: editing it to
   make it pass is a deviation and needs a ruling. Add tests for failures and
   other cases where they prove something. The plan does not list them.
-- `implement=subagent`: two fresh subagents, one at a time, neither starting
-  subagents of its own. The first writes the test from the Case, the
-  signatures it uses, the test file path and the concept's constraints,
-  never any implementation. The second implements from the task text, the
-  frozen test's path, the interfaces it uses, any ledger rulings that touch
-  them and the concept's constraints.
+- `implement=subagent` or `parallel`: two fresh subagents, one at a time,
+  neither starting subagents of its own. The first writes the test from the
+  Case, the signatures it uses, the test file path and the concept's
+  constraints, never any implementation. The second implements from the
+  task text, the frozen test's path, the interfaces it uses, any ledger
+  rulings that touch them and the concept's constraints.
+- `implement=parallel`: work in rounds. A round is every task not complete
+  whose `After` tasks are all complete. Of tasks that share a file, only the
+  lowest-numbered joins the round. Run each task as above in its own
+  worktree and branch off the work branch (the harness's worktree tool, else
+  `git worktree add`, in a git-ignored folder), committing there as the plan
+  says. When the round ends, merge the branches into the work branch one at
+  a time in task order, running the suite after each. A conflict or a red
+  suite: stop and write `failure-<N>.md`, keep the worktrees. Only you write
+  the ledger, after the merge. A task at the retry cap stops the run once
+  the round ends.
 - Implement each interface exactly as the plan defines it. Test through the
   interfaces, never the internals. Everything the plan's Interfaces blocks do
   not name stays private, and the complexity lives behind them. A new public
@@ -101,10 +109,10 @@ line, `AGENTS.md`, default.
 ## 4. Retry, then stop
 
 - The task's test still fails: try again from the failing output. `inline`:
-  the same context. `subagent`: a new implementer subagent gets the task
-  text, the frozen test's path, the failing output and the current diff. The
-  test writer does not run again. Never reset, discard or delete work to
-  retry.
+  the same context. `subagent` or `parallel`: a new implementer subagent
+  gets the task text, the frozen test's path, the failing output and the
+  current diff. The test writer does not run again. Never reset, discard
+  or delete work to retry.
 - Up to `retries` attempts in all. Then stop. Write
   `<folder>/failure-<N>.md`, N the task number: the task, what the test
   expects, the failing output, what each attempt tried, your best guess at
@@ -169,6 +177,7 @@ Pushing reaches other people. Run this step only on the user's yes for it:
 - Push or open a merge request without the user's yes for step 7.
 - Merge, force-push, delete a branch or discard work.
 - Say "done" or "passing" without the command and its output from this session.
-- Run subagents in parallel, or let a subagent start subagents.
+- Run subagents in parallel unless `implement=parallel`, or let a subagent
+  start subagents.
 
 Changes the plan's files and writes the ledger. Pushes only when asked.

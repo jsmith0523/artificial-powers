@@ -73,7 +73,9 @@ Give it the concept title.
   execution settings you have not already set.
 - It writes `plan.md`: the files to touch, the exact interface definitions
   (signatures only), and a list of small tasks. Each task has one test case
-  that describes the main success flow.
+  that describes the main success flow, and says which earlier tasks it
+  depends on. If some tasks are independent, it asks whether to run them in
+  parallel.
 - It lists its own `my call` decisions for you to check, then asks for your yes.
 - It offers to save the answers it asked you for to `AGENTS.md`, and only does
   so if you agree.
@@ -125,19 +127,18 @@ when nothing else sets it.
   one GitLab issue, and `never` leaves all commits to you. There is no default:
   `ap-plan` asks, because the right choice depends on how your issues are
   split. The commit message rule itself is read from `AGENTS.md`.
-- **`implement`**: how much context separates the test from the code. `inline`
-  has one context write the test and then the code. `subagent` has one fresh
-  subagent write the test and another fresh one write the code, and each retry
-  gets a new implementer. Use `subagent` for weaker open-weight models, at a
-  higher token cost. Default `inline`.
+- **`implement`**: how much separates the test from the code, and whether tasks
+  run at the same time. `inline` has one context write the test and then the
+  code. `subagent` has one fresh subagent write the test and another fresh one
+  write the code, and each retry gets a new implementer. Use it for weaker
+  open-weight models, at a higher token cost. `parallel` is `subagent`, and
+  also runs tasks the plan marks as independent at the same time, each in its
+  own worktree, then merges them one at a time. Default `inline`.
 - **`review`**: who reviews the whole branch, once, at the end. `frontier` uses
   the strongest model available in a fresh context, `local` uses a fresh context
   of the same model, and `none` skips the review. Default `frontier`.
 - **`retries`**: how many attempts a failing task gets before the skill stops
   and writes a failure note. Default `3`.
-- **`workspace`**: where the work happens. `branch` is a normal branch in your
-  checkout. `worktree` is a separate checkout, only needed when several agents
-  commit at the same time. Default `branch`.
 - **`base`**: the branch a merge request targets. Default: the plan's, else the
   branch's upstream.
 - **`mr`**: whether `ap-implement` offers to push and open a merge request at
@@ -181,7 +182,7 @@ full set was heavier than I wanted, so the differences are:
 - **Fewer skills.** Brainstorming became `ap-define`, writing plans became
   `ap-plan`. Worktrees, executing plans, subagent-driven development and
   finishing a branch are all folded into `ap-implement`.
-- **Off by default.** Subagents, worktrees and a separate reviewer are options.
+- **Off by default.** Subagents, parallel tasks and a separate reviewer are options.
   The default is one agent, in one branch, working through the plan.
 - **No code before implementation.** The plan defines interfaces and one case
   per task, not code. All tests and code are written in `ap-implement`.
@@ -226,12 +227,12 @@ them better than others, and I say which.
   ([arXiv 2404.13076](https://arxiv.org/abs/2404.13076)), so the review runs in
   a fresh context, by a stronger model if you have one. It runs once, over the
   whole branch. I found no study comparing per-task review with end review.
-- **Subagents and worktrees are off by default.** Multi-agent setups cost many
+- **Subagents and parallel tasks are off by default.** Multi-agent setups cost many
   times the tokens of a single agent, and most coding tasks have few parts that
   can run in parallel ([Anthropic's multi-agent research
   post](https://www.anthropic.com/engineering/multi-agent-research-system);
-  see also Cognition's "Don't Build Multi-Agents"). Worktrees are only for
-  several agents committing at the same time.
+  see also Cognition's "Don't Build Multi-Agents"). Parallel tasks use
+  worktrees and need the plan to say which tasks are independent.
 - **A fresh context for writing the test.** With `implement=subagent`, the test
   is written by a separate context from the code, so the test is not shaped by
   the implementation. This is my reasoning, not a tested result. The evidence

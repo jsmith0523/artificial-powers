@@ -5,7 +5,8 @@ description: >
   check what is already known, ask one specific question at a time, play the
   understanding back, settle the few design choices that matter, then write
   a concept doc and stop at its approval. Writes no code of any kind. Given
-  an existing concept title, reopens that concept to revise it. Use only when the user calls /ap-define or says "define this",
+  an existing concept title, reopens that concept to revise it. Use only
+  when the user calls /ap-define or says "define this",
   "write the concept", "talk it through before building".
 argument-hint: "[what you want to build | concept title]"
 disable-model-invocation: true
@@ -107,8 +108,8 @@ heading and the branch.
 
 Save it as `concept.md` in a folder named for the title, at `concept-dir`.
 The plan and the build record will live there too. A new request whose title
-is taken: ask whether to revise that concept or pick another title. Say where. Do not
-commit it unless asked.
+is taken: ask whether to revise that concept or pick another title. Say
+where. Do not commit it unless asked.
 
 ## 5. Approval, then stop
 

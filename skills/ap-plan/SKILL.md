@@ -27,7 +27,7 @@ result and `ap-implement` follows it.
 - `commits`: `step`, `task`, `group` (tasks that make up one issue) or
   `never`. No default: ask.
 - `concept-dir`: as in `ap-define`.
-- `implement`, `review`, `retries`, `workspace`: as in `ap-implement`.
+- `implement`, `review`, `retries`: as in `ap-implement`.
 
 ## 1. Read the concept
 
@@ -57,10 +57,9 @@ result and `ap-implement` follows it.
   step appears only where the commit happens, so one issue split into
   several tasks gets one commit step, in its last task.
 - Never guess an issue number. Unknown: ask, or write `issue: ?` and say so.
-- Execution settings (`implement`, `review`, `retries`, `workspace`): one
-  question with the defaults, unless the user, the concept doc or `AGENTS.md`
-  already answer it. Offer a worktree only if several agents will commit at
-  the same time.
+- Execution settings (`implement`, `review`, `retries`): one question with
+  the defaults, unless the user, the concept doc or `AGENTS.md` already
+  answer it. Leave `parallel` for step 5.
 
 ## 3. Map the files
 
@@ -98,6 +97,10 @@ Reuse the names and patterns the codebase has.
   docs go into the task that needs them.
 - Split only where a reviewer could reject one task and accept the next.
 - Order tasks so everything a task uses already exists.
+- Set each task's `After` to the tasks whose Produces it consumes. Tasks
+  that do not lead to each other may run together, so give them no shared
+  file. Some may: ask once whether to set `implement: parallel`, unless
+  it is already set.
 - Each task ends with something you can test on its own.
 
 ## 6. Write each task
@@ -109,6 +112,8 @@ Reuse the names and patterns the codebase has.
 - Create: `exact/path`
 - Modify: `exact/path`
 - Test: `exact/path`
+
+**After:** <task numbers whose Produces this task consumes, or `none`>
 
 **Interfaces:**
 - Consumes: <from earlier tasks: exact signatures>
@@ -150,13 +155,14 @@ Start the doc with `# Plan: <title>` (the concept title, unchanged),
 then **Goal** (one sentence), **Concept** (the doc path), **Approach**
 (two or three sentences), **Stack**, **Commits** (the agreed granularity,
 rule and issue mapping) and **Execution** in one line, for example:
-`implement: inline · review: frontier · retries: 3 · workspace: branch`.
+`implement: inline · review: frontier · retries: 3`.
 
 ## 8. Check before you hand it over
 
 - Every behavior the concept doc describes has a task. Add any that is
   missing.
-- Every name, parameter and return type matches across tasks.
+- Every name, parameter and return type matches across tasks. Every
+  `After` matches what the task consumes.
 - Every task has exactly one case. No code but signatures and commands.
 
 Fix what you find, then move on. No second pass.
