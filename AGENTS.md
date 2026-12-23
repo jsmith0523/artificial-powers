@@ -25,6 +25,11 @@ what it removes. A section of a skill can be removed if it is not important.
 Never remove content because of length limits without the user's approval.
 If a skill is too long, list what could go and ask.
 
+Each skill edits only its own output document, never another skill's.
+`ap-define` writes the concept doc, `ap-plan` the plan, and `ap-implement` the
+code, ledger and failure notes. A skill may read the others' documents. Only
+the user's own `AGENTS.md` is an exception, and only on a yes.
+
 The `README.md` is the most important file for the user. Prioritize clarity
 in it over minimal language, and keep it accurate after any change to the
 skills: options, defaults, steps and examples.

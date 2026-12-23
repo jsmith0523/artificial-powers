@@ -18,7 +18,7 @@ name. None of them starts on its own.
 | Skill | You say | It does | It writes |
 |---|---|---|---|
 | `ap-define` | what you want to build, or a concept title to revise | Asks questions one at a time, plays your answers back, settles the few design choices that matter. Stops once the file is written. | `concept.md` |
-| `ap-plan` | the concept title | Turns the concept into files, exact interface definitions and tasks, with one test case per task. Stops once the file is written. | `plan.md`, or `plan-1.md`, `plan-2.md` for stages |
+| `ap-plan` | the concept title | Turns the concept into files, exact interface definitions and tasks, with one test case per task. Stops once the file is written. | `plan.md`, or `plan-1.md`, `plan-2.md` when the work is split |
 | `ap-implement` | the concept title | Writes the test, then the code, task by task. Retries a failing task up to a cap, then stops. One fresh review of the whole branch at the end. Pushes and opens a merge request only if you ask. | code, tests, a ledger, failure notes |
 
 Every concept gets a short title, such as `export-csv`. You pass that title to
@@ -82,14 +82,15 @@ Give it the concept title.
   at a time, each in the same shape: the option's name, a plain description of
   what it is and what it decides (it never assumes you know it), lettered
   choices with a line each on what they change, and the default. The order is:
-  all at once or in stages, how to commit, your parent ticket ID, and then one
+  the whole concept or the first valuable chunk, how to commit, your parent ticket ID, and then one
   question offering the defaults for `implement`, `review` and `retries`. It
   skips anything you have already set in `AGENTS.md` or on the call, and tells
   you which.
-- For stages, it proposes a list with the most valuable first, each one giving
-  you something you can use. You only say whether to change the order. It writes
-  the plan for the first stage only, as `plan-1.md`. Run it again later for
-  `plan-2.md`. Building all at once gives a single `plan.md`.
+- For a chunk, it proposes the most valuable slice, one that gives you something
+  you can use. You only say whether you want a different one. It writes the
+  plan for that chunk only, as `plan-1.md`, and leaves the rest. Run it again
+  later and it asks the same question about what remains, for `plan-2.md`.
+  Planning the whole concept gives a single `plan.md`.
 - It writes the plan: the files to touch, the exact interface definitions
   (signatures only), and a list of small tasks. Each task has one test case
   that describes the main success flow, and says which earlier tasks it
@@ -126,10 +127,9 @@ Give it the concept title again.
   or merges without that yes.
 
 With several plans, `ap-implement` runs the first plan that is not finished, and
-says which one. Add `plan=2` to the call to run `plan-2.md`. Each plan has its
-own ledger (`ledger-2.md`) and failure notes (`failure-2-3.md`: plan 2, task 3),
-and works on its own branch (`export-csv-2`). A single plan uses `ledger.md`
-and `failure-<N>.md`.
+says which one. Each plan has its own ledger (`ledger-2.md`) and failure notes
+(`failure-2-3.md`: plan 2, task 3), and works on its own branch
+(`export-csv-2`). A single plan uses `ledger.md` and `failure-<N>.md`.
 
 ### Moving between steps
 
@@ -159,9 +159,6 @@ when nothing else sets it.
   `never` leaves all commits to you. There is no default: `ap-plan` asks. The
   ticket ID is never an option, and is never guessed. The commit message rule is
   read from `AGENTS.md`.
-- **`plan`**: which plan `ap-implement` runs when there are several. Only a call
-  argument, never set in `AGENTS.md`: `plan=2` runs `plan-2.md`. Default: the
-  first plan that is not finished.
 - **`implement`**: how much separates the test from the code, and whether tasks
   run at the same time. `inline` has one context write the test and then the
   code. `subagent` has one fresh subagent write the test and another fresh one

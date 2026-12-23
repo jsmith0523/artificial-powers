@@ -3,10 +3,11 @@ name: ap-plan
 description: >
   Turn an ap-define concept doc into an implementation plan: files, tasks,
   exact interface definitions, and the one test case that proves each task,
-  for a developer who has never seen the code. Can split the work into
-  stages, one plan each. Defines interfaces and commands, writes no code,
-  not even tests. Writes the plan doc and stops. Needs the concept doc. Use
-  only when the user calls /ap-plan or says "plan this", "write the plan".
+  for a developer who has never seen the code. Can plan only the first
+  valuable chunk and leave the rest to later plans. Defines interfaces and
+  commands, writes no code, not even tests. Writes the plan doc and stops.
+  Needs the concept doc. Use only when the user calls /ap-plan or says
+  "plan this", "write the plan".
 argument-hint: "<concept title>"
 disable-model-invocation: true
 ---
@@ -36,10 +37,10 @@ result and `ap-implement` follows it.
   to that folder. No such folder, or no `concept.md` in it: say `No concept
   doc. Run /ap-define first.` and stop.
 - A plan already exists (`plan.md` or `plan-<P>.md`): ask whether to revise
-  one or write the next stage, the first stage with no plan. Revise: edit
-  only what they want changed and go to step 8. Never change a task its
-  ledger marks complete. A later stage is planned against the code as it is
-  now and the earlier ledgers.
+  one or plan the next chunk, the part of the concept no plan covers.
+  Revise: edit only what they want changed and go to step 8. Never change a
+  task its ledger marks complete. A later chunk is planned against the code
+  as it is now and the earlier ledgers.
 - Read the doc, then the code it touches: callers, tests, config, existing
   patterns. Follow the patterns the codebase already has.
 - The doc is the spec. A gap or a conflict in it: stop and ask the user.
@@ -49,7 +50,7 @@ result and `ap-implement` follows it.
 
 ## 2. Ask the options
 
-Ask one option per message, in this order: stages, commits, parent ticket,
+Ask one option per message, in this order: scope, commits, parent ticket,
 then the shortcut for `implement`, `review` and `retries`. Skip any that the
 user, the concept doc, `AGENTS.md` or a call argument already set, and list
 the skipped ones in one line first. Use the harness's choice tool if there
@@ -64,13 +65,13 @@ B) <choice>: <what choosing it changes, one line>
 Default: <choice>  (or: No default.)
 ```
 
-- **Stages:** all at once (one plan) or in stages. No default. In stages,
-  propose a list, most valuable first. Each stage is a slice the user can
-  use or see working. Give each a name and one line on what they get. Do not
-  ask them to define the value. Then ask only if they want a different
-  order. Write the plan for the first stage only. Each stage is its own
-  plan: `plan-1.md`, `plan-2.md`. All at once: one `plan.md`. A plan header
-  that already lists the stages answers this.
+- **Scope:** the whole concept in one plan, or only the first chunk of
+  valuable work. No default. A chunk: propose the most valuable slice the
+  user can use or see working, with a name and one line on what they get. Do
+  not ask them to define the value. Ask only if they want a different chunk.
+  Plan that chunk and leave the rest to later plans, which ask this again
+  for what remains. Plans are `plan-1.md`, `plan-2.md`. The whole concept:
+  one `plan.md`.
 - **Commits:** `single`, `per-task` or `never`. No default. A commit step
   appears only where a commit happens: `single` in the last task,
   `per-task` in every task, `never` nowhere. Read the commit message rule
@@ -180,16 +181,15 @@ Reuse the names and patterns the codebase has.
 ## 7. Plan header
 
 Start the doc with `# Plan: <title>` (the concept title, unchanged), or
-`# Plan <P>: <title>` for a stage. Then **Goal** (one sentence), **Stages**
-(staged work only: the list, this one marked), **Concept** (the doc path),
-**Approach** (two or three sentences), **Stack**, **Commits** (the agreed
+`# Plan <P>: <title>` for a numbered plan. Then **Goal** (one sentence),
+**Scope** (the part of the concept this plan covers), **Concept** (the doc
+path), **Approach** (two or three sentences), **Stack**, **Commits** (the agreed
 setting, the commit rule and the parent ticket) and **Execution** in one
 line, for example: `implement: inline · review: frontier · retries: 3`.
 
 ## 8. Check before you hand it over
 
-- Every behavior the concept doc describes has a task. Add any that is
-  missing.
+- Every behavior in this plan's scope has a task. Add any that is missing.
 - Every name, parameter and return type matches across tasks. Every
   `After` matches what the task consumes.
 - Every task has exactly one case. No code but signatures and commands.
@@ -209,11 +209,10 @@ blocker. None: say `No blockers to implementation.`
 
 ## 10. Output, then stop
 
-Save as `plan.md`, or `plan-<P>.md` for a stage, in the concept folder.
+Save as `plan.md`, or `plan-<P>.md` for a chunk, in the concept folder.
 Give the path and a short list of your `my call` items for them to check.
 Changes asked: edit the plan. Say: `Plan written: <folder>/<plan file>.
-Nothing built.` Staged: add the next stage's name and that `/ap-plan` writes
-its plan.
+Nothing built.` A chunk: say `/ap-plan` plans the rest later.
 
 Any option you got by asking, not from `AGENTS.md`: ask once, `Save these
 options to AGENTS.md?`, and list them. On a yes, add them to its `##

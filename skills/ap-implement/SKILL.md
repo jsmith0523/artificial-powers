@@ -26,8 +26,6 @@ as call arguments (`key=value`). Order: call argument, the plan's `Execution`
 line, `AGENTS.md`, default.
 
 - `concept-dir`: as in `ap-define`.
-- `plan`: call argument only. `plan=2` runs `plan-2.md`. Default: the first
-  plan not yet complete.
 - `implement`: `inline` (one context writes the test and the code),
   `subagent` (a fresh subagent writes the test, another writes the code) or
   `parallel` (`subagent`, with tasks the plan marks independent run at the
@@ -46,8 +44,8 @@ line, `AGENTS.md`, default.
 - The argument is the concept title (a folder at `concept-dir`) or the path
   to that folder. No such folder, or no plan in it (`plan.md` or
   `plan-<P>.md`): say `No plan. Run /ap-plan first.` and stop.
-- Pick the plan: `plan`, else the first whose tasks are not all complete in
-  its ledger. Say which. `plan.md` has `ledger.md` and `failure-<N>.md`.
+- Pick the first plan whose tasks are not all complete in its ledger. Say
+  which. `plan.md` has `ledger.md` and `failure-<N>.md`.
   `plan-<P>.md` has `ledger-<P>.md` and `failure-<P>-<N>.md`. N is the task.
 - Read the plan and `concept.md` from the folder. The concept doc is the
   authority. A conflict inside the plan is settled against it.
