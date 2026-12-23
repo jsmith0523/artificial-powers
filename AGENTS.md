@@ -22,6 +22,9 @@ After the review, fix small inconsistencies and wording. Ask the user for
 permission before any significant update or removal, and list each one with
 what it removes. A section of a skill can be removed if it is not important.
 
+Never remove content because of length limits without the user's approval.
+If a skill is too long, list what could go and ask.
+
 The `README.md` is the most important file for the user. Prioritize clarity
 in it over minimal language, and keep it accurate after any change to the
 skills: options, defaults, steps and examples.

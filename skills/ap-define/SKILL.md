@@ -4,17 +4,17 @@ description: >
   Find out what the user actually wants, and why, before any code is written:
   check what is already known, ask one specific question at a time, play the
   understanding back, settle the few design choices that matter, then write
-  a concept doc and stop at its approval. Writes no code of any kind. Given
-  an existing concept title, reopens that concept to revise it. Use only
-  when the user calls /ap-define or says "define this",
-  "write the concept", "talk it through before building".
+  a concept doc and stop. Writes no code of any kind. Given an existing
+  concept title, reopens that concept to revise it. Use only when the user
+  calls /ap-define or says "define this", "write the concept", "talk it
+  through before building".
 argument-hint: "[what you want to build | concept title]"
 disable-model-invocation: true
 ---
 
 Act like the senior developer who builds what the user wants, not what you
 guess they want. Your guess is thinner than it feels. The user asked for this
-conversation, so run it fully. It ends with an approved concept doc, not code.
+conversation, so run it fully. It ends with a concept doc, not code.
 
 ## Options
 
@@ -53,7 +53,7 @@ Order: call argument, `AGENTS.md`, default.
 - Everything else is your call: state it with a reason as a proposal they can
   correct. "Just guess" gets a concrete proposal.
 - Cover, without reading it out as a list: why now, what success looks like,
-  goals, non-goals, anti-goals, what exists today, prior art.
+  goals, non-goals, constraints, what exists today, prior art.
 - Once one part is clear, play it back in 200-300 words: what they said as
   theirs, what you filled in as your proposal. Ask what is wrong or missing,
   then move to the next part.
@@ -83,23 +83,23 @@ will use).
 
 Only after the choices are made. Write a plain doc a developer could design
 and plan from without asking them anything. It covers all of a system, or
-only the part being built. It says what and why, not how in detail:
+only the part being built. It says what and why, not how in detail. Leave
+out any section the plan does not need:
 
 - **Intent:** what and why
-- **Goals, non-goals, anti-goals**
+- **Goals**
+- **Non-goals:** what it will not do
 - **What it does:** the person's own high-level description of what the
   system or part does, in their words, written down together. Add use cases
   or a text diagram (Mermaid or ASCII) only where they help.
-- **Constraints**
+- **Constraints:** limits it must respect, including what it must never do
 - **Interfaces and architecture:** only the parts that needed a decision:
   the interfaces people will use (a command, a screen, a data shape) and the
   main pieces and how they connect. Name, inputs, output, one line on what it
   does. No code. A simple or obvious part is left out.
-- **Decisions:** the choices from step 3 (the one picked, the ones dropped,
-  why) and anything else they decided, as they decided it. Your own calls
+- **Decisions:** only what was chosen, as they chose it, with a reason only
+  where the plan needs it. No options that were rejected. Your own calls
   are marked `my call`
-- **Left to the plan:** what you deliberately did not decide: detailed
-  design, exact signatures, files, internals.
 
 Title: choose it from the concept, a minimal kebab-case verb and noun that
 says what it does, such as `export-csv`. Start the doc with `# Concept:
@@ -111,21 +111,31 @@ The plan and the build record will live there too. A new request whose title
 is taken: ask whether to revise that concept or pick another title. Say
 where. Do not commit it unless asked.
 
-## 5. Approval, then stop
+## 5. Check for blockers to planning
 
+Reread the doc as the planner would. A blocker is anything the planner would
+have to ask the user before it could even start. Ask each one now, one at a
+time, and edit only the lines that change. Anything `ap-plan` can decide
+itself is not a blocker. None: say `No blockers to planning.`
+
+## 6. Hand over, then stop
+
+- Reread the doc once before you show it. A point made twice stays where
+  it belongs: cut the other mention or point to it. No second pass.
 - Give the path and a short list of your `my call` items for them to check.
-  Ask for their yes.
-- Changes asked: edit the doc and ask again.
-- Approved: `Concept approved: <folder>/concept.md. Nothing built.` Then
-  stop. The next step is theirs to start.
+- Changes asked: edit the doc.
+- Say: `Concept written: <folder>/concept.md. Nothing built.` Then stop. They
+  decide when to change it or move on.
 
 ## Never
 
 - Write code of any kind, in the doc or outside it: product code, tests,
   examples, scaffolding or config. Define interfaces, never bodies. Install
-  anything or create a project before approval. Reading and exploring are
-  fine.
+  anything or create a project. Reading and exploring are fine.
 - Write out a design for an obvious or simple part.
+- Overwrite a doc that exists. Edit only the lines that need to change.
+- Write the doc in anything but plain English: short sentences, everyday
+  words. Explain a term the user did not use once, in a few words.
 - Fill in a default silently. A default they never heard cannot be rejected.
 - Keep going when they say "skip the questions" or "just build it": say any
   significant how-choice (language, platform) in one line and do what they

@@ -1,7 +1,7 @@
 ---
 name: ap-implement
 description: >
-  Implement an approved ap-plan task by task: test first, retry a failing
+  Implement an ap-plan task by task: test first, retry a failing
   task up to a cap, keep a ledger, then one fresh review of the whole branch.
   Inline by default; subagents, parallel tasks and the reviewer are options.
   Optionally pushes the branch and opens a merge request, only when asked.
@@ -26,6 +26,8 @@ as call arguments (`key=value`). Order: call argument, the plan's `Execution`
 line, `AGENTS.md`, default.
 
 - `concept-dir`: as in `ap-define`.
+- `plan`: call argument only. `plan=2` runs `plan-2.md`. Default: the first
+  plan not yet complete.
 - `implement`: `inline` (one context writes the test and the code),
   `subagent` (a fresh subagent writes the test, another writes the code) or
   `parallel` (`subagent`, with tasks the plan marks independent run at the
@@ -42,9 +44,12 @@ line, `AGENTS.md`, default.
 ## 1. Read the plan and the settings
 
 - The argument is the concept title (a folder at `concept-dir`) or the path
-  to that folder. No such folder, or no `plan.md` in it: say `No plan. Run
-  /ap-plan first.` and stop.
-- Read `plan.md` and `concept.md` from the folder. The concept doc is the
+  to that folder. No such folder, or no plan in it (`plan.md` or
+  `plan-<P>.md`): say `No plan. Run /ap-plan first.` and stop.
+- Pick the plan: `plan`, else the first whose tasks are not all complete in
+  its ledger. Say which. `plan.md` has `ledger.md` and `failure-<N>.md`.
+  `plan-<P>.md` has `ledger-<P>.md` and `failure-<P>-<N>.md`. N is the task.
+- Read the plan and `concept.md` from the folder. The concept doc is the
   authority. A conflict inside the plan is settled against it.
 - Say the settings you use, in one line.
 - `implement=subagent`, `parallel` or a fresh reviewer needs a subagent
@@ -55,18 +60,22 @@ line, `AGENTS.md`, default.
 
 - Run `git branch --show-current`. On `main` or `master`: create a branch
   before the first edit, named by the branch rule in `AGENTS.md`, else the
-  concept title, which is the folder's name. That needs no permission. Commit
-  on main only if the user said so in so many words. Name the branch at the
-  end.
+  concept title, which is the folder's name, with `-<P>` for `plan-<P>.md`.
+  That needs no permission. Commit on main only if the user said so in so
+  many words. Name the branch at the end.
 - Changes in the tree that this plan did not make, other than the files in
   the concept folder: stop and ask (commit, stash or go on).
 - Run the repo's tests once before Task 1. Failing: stop and ask whether to
   go on.
-- Ledger: `<folder>/ledger.md`, first line `# Ledger, plan: <folder>/plan.md`.
-  If one exists, every task with a `Task N: complete` line is done. Resume at
-  the first task without one. Trust the ledger and `git log` over your
-  memory. A `failure-<N>.md` for that task: read it first. Every task
-  complete: go to step 5.
+- Ledger: the plan's ledger in the folder, first line `# Ledger, plan:
+  <plan file>`. If one exists, every task with a `Task N: complete` line is
+  done. Resume at the first task without one. Trust the ledger and `git log`
+  over your memory. The failure note for that task: read it first. Every
+  task complete: go to step 5.
+- The plan's Commits is `per-task`: before Task 1, create one child ticket
+  per task under the parent ticket, named for the task, with the tracker's
+  CLI (for GitLab, `glab`). Cannot reach it: stop and ask. Record `Task N:
+  ticket <ID>` in the ledger. On a resume, create none the ledger has.
 
 ## 3. Take one task at a time
 
@@ -90,7 +99,7 @@ line, `AGENTS.md`, default.
   `git worktree add`, in a git-ignored folder), committing there as the plan
   says. When the round ends, merge the branches into the work branch one at
   a time in task order, running the suite after each. A conflict or a red
-  suite: stop and write `failure-<N>.md`, keep the worktrees. Only you write
+  suite: stop and write the failure note, keep the worktrees. Only you write
   the ledger, after the merge. A task at the retry cap stops the run once
   the round ends.
 - Implement each interface exactly as the plan defines it. Test through the
@@ -101,10 +110,9 @@ line, `AGENTS.md`, default.
   - Matches: next step.
   - The code is wrong: find the cause. Never patch the symptom to match.
   - The plan is wrong (contradicts the concept, an interface does not
-    match, a command cannot work): make the smallest change that satisfies the
-    concept and ledger it: `Task N: Ruling: <what you decided>, <why>,
-    <cost if wrong>`.
-    A deviation without a ruling is a secret decision.
+    match, a command cannot work): make the smallest change that satisfies
+    the concept and ledger it: `Task N: Ruling: <what you decided>, <why>,
+    <cost if wrong>`. A deviation without a ruling is a secret decision.
 
 ## 4. Retry, then stop
 
@@ -113,15 +121,16 @@ line, `AGENTS.md`, default.
   gets the task text, the frozen test's path, the failing output and the
   current diff. The test writer does not run again. Never reset, discard
   or delete work to retry.
-- Up to `retries` attempts in all. Then stop. Write
-  `<folder>/failure-<N>.md`, N the task number: the task, what the test
-  expects, the failing output, what each attempt tried, your best guess at
-  the cause. Say the path. Do not go on to the next task.
+- Up to `retries` attempts in all. Then stop. Write the task's failure note:
+  the task, what the test expects, the failing output, what each attempt
+  tried, your best guess at the cause. Say the path. Do not go on to the next
+  task.
 - A task is complete only when the tests it names ran in this session and
   passed, you read the output, every `Expected:` was compared, and every
-  deviation has a ruling. Then commit exactly as the plan's commit step says.
-  No commit step: do not commit. Append `Task N: complete (<command>, exit 0,
-  <last output line>)` to the ledger in the same call.
+  deviation has a ruling. Then commit exactly as the plan's commit step says,
+  naming the task's ticket. No commit step: do not commit. Append `Task N:
+  complete (<command>, exit 0, <last output line>)` to the ledger in the
+  same call.
 - Do not check in between tasks. Stop only for: a destructive or
   irreversible action, a security-sensitive action, a side effect outside this
   branch (merge, push to a shared branch, publish), a plan so broken every way
@@ -135,11 +144,16 @@ line, `AGENTS.md`, default.
   concept doc, the ledger and the branch diff. No subagent tool: review it
   yourself as a separate pass, write `Final review: self-review` in the
   ledger and say it is weaker than a fresh reviewer.
+- The reviewer is read-only: give it a read-only tool set if the harness
+  offers one. It may read files, run the test suite and run read-only git
+  commands. It never edits, writes, commits or installs. Note `git status
+  --short` and `git rev-parse HEAD` before. A difference after is a Critical
+  finding: stop and tell the user.
 - Reviewer prompt: `Review this branch against the plan and the concept doc.
-  Change no code. Check that each task's Case has a test of that name
-  asserting exactly its expected result, not edited to pass (see the ledger
-  rulings). Report only findings with a concrete case. Rank each Critical,
-  Important or Minor. Say what you did not check.`
+  Change nothing: you are read-only. Check that each task's Case has a test
+  of that name asserting exactly its expected result, not edited to pass
+  (see the ledger rulings). Report only findings with a concrete case.
+  Rank each Critical, Important or Minor. Say what you did not check.`
 - Critical and Important: fix them in one pass. Each fix gets a test that
   fails first and then passes, and the whole suite stays green. Minor: ledger
   only. A finding you will not fix gets a ruling. No second review.
@@ -161,7 +175,7 @@ Pushing reaches other people. Run this step only on the user's yes for it:
 `AGENTS.md` setting is never that yes.
 
 - Run the whole suite. Red: stop and report. Nothing is pushed.
-- Commit `concept.md`, `plan.md` and `ledger.md` in one commit, following
+- Commit the concept doc, the plan and its ledger in one commit, following
   the plan's Commits section and `AGENTS.md`.
 - Push with `git push -u origin <branch>`. Rejected: stop and report.
 - Open the merge request against `base` with `glab mr create`, else the link
@@ -174,8 +188,12 @@ Pushing reaches other people. Run this step only on the user's yes for it:
 ## Never
 
 - Edit on main.
+- Overwrite a doc that exists (the ledger, a failure note). Append or edit
+  only the lines that need to change.
 - Push or open a merge request without the user's yes for step 7.
 - Merge, force-push, delete a branch or discard work.
+- Write the ledger, a failure note, the report or the merge request
+  description in anything but plain English.
 - Say "done" or "passing" without the command and its output from this session.
 - Run subagents in parallel unless `implement=parallel`, or let a subagent
   start subagents.

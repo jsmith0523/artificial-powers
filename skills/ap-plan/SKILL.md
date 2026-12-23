@@ -1,12 +1,12 @@
 ---
 name: ap-plan
 description: >
-  Turn an approved ap-define concept doc into an implementation plan:
-  files, tasks, exact interface definitions, and the one test case that
-  proves each task, for a developer who has never seen the code. Defines
-  interfaces and commands, writes no code, not even tests. Writes the plan
-  doc and stops at its approval. Needs the concept doc. Use only when the
-  user calls /ap-plan or says "plan this", "write the plan".
+  Turn an ap-define concept doc into an implementation plan: files, tasks,
+  exact interface definitions, and the one test case that proves each task,
+  for a developer who has never seen the code. Can split the work into
+  stages, one plan each. Defines interfaces and commands, writes no code,
+  not even tests. Writes the plan doc and stops. Needs the concept doc. Use
+  only when the user calls /ap-plan or says "plan this", "write the plan".
 argument-hint: "<concept title>"
 disable-model-invocation: true
 ---
@@ -24,8 +24,9 @@ Set in a `## Artificial Powers` section of `AGENTS.md`, as `key: value`.
 Order: call argument, `AGENTS.md`, then ask (step 2). The plan records the
 result and `ap-implement` follows it.
 
-- `commits`: `step`, `task`, `group` (tasks that make up one issue) or
-  `never`. No default: ask.
+- `commits`: `single` (one commit for the whole plan), `per-task` (one
+  commit per task, each linked to its own child ticket) or `never`. No
+  default: ask.
 - `concept-dir`: as in `ap-define`.
 - `implement`, `review`, `retries`: as in `ap-implement`.
 
@@ -34,32 +35,57 @@ result and `ap-implement` follows it.
 - The argument is the concept title (a folder at `concept-dir`) or the path
   to that folder. No such folder, or no `concept.md` in it: say `No concept
   doc. Run /ap-define first.` and stop.
-- A `plan.md` already exists: read it, ask what they want to change, edit it
-  and go to step 8. Never change a task the ledger marks complete.
+- A plan already exists (`plan.md` or `plan-<P>.md`): ask whether to revise
+  one or write the next stage, the first stage with no plan. Revise: edit
+  only what they want changed and go to step 8. Never change a task its
+  ledger marks complete. A later stage is planned against the code as it is
+  now and the earlier ledgers.
 - Read the doc, then the code it touches: callers, tests, config, existing
   patterns. Follow the patterns the codebase already has.
 - The doc is the spec. A gap or a conflict in it: stop and ask the user.
   Never patch the concept inside the plan.
 - Whatever the doc leaves to the plan is yours to decide: detailed design,
   interfaces, files, the case per task, order of work. Mark each `my call`.
-- The concept covers several independent parts: say so and propose one
-  plan per part, in an order. Plan the first.
 
-## 2. Commits and execution
+## 2. Ask the options
 
-- Read the commit message rule from `AGENTS.md`, and from any file it
-  points to (a commit guide, CONTRIBUTING). Use that rule, word for word,
-  in every commit step. Nothing found there: ask the user once.
-- Ask one question, unless the user, the concept doc or `commits` already
-  answer it: commit after every step, after every task, after a group of
-  tasks that make up one issue, or not at all? And which GitLab issue or
-  task does each commit belong to? The issue is never an option. A commit
-  step appears only where the commit happens, so one issue split into
-  several tasks gets one commit step, in its last task.
-- Never guess an issue number. Unknown: ask, or write `issue: ?` and say so.
-- Execution settings (`implement`, `review`, `retries`): one question with
-  the defaults, unless the user, the concept doc or `AGENTS.md` already
-  answer it. Leave `parallel` for step 5.
+Ask one option per message, in this order: stages, commits, parent ticket,
+then the shortcut for `implement`, `review` and `retries`. Skip any that the
+user, the concept doc, `AGENTS.md` or a call argument already set, and list
+the skipped ones in one line first. Use the harness's choice tool if there
+is one, else lettered text. Never assume the reader knows the option. Say
+what it is and what it decides in plain words, and explain any term in it
+(subagent, frontier, ticket) in a few words. Each question has this shape:
+
+```
+<name>: <what it is and what it decides, one or two plain sentences>
+A) <choice>: <what choosing it changes, one line>
+B) <choice>: <what choosing it changes, one line>
+Default: <choice>  (or: No default.)
+```
+
+- **Stages:** all at once (one plan) or in stages. No default. In stages,
+  propose a list, most valuable first. Each stage is a slice the user can
+  use or see working. Give each a name and one line on what they get. Do not
+  ask them to define the value. Then ask only if they want a different
+  order. Write the plan for the first stage only. Each stage is its own
+  plan: `plan-1.md`, `plan-2.md`. All at once: one `plan.md`. A plan header
+  that already lists the stages answers this.
+- **Commits:** `single`, `per-task` or `never`. No default. A commit step
+  appears only where a commit happens: `single` in the last task,
+  `per-task` in every task, `never` nowhere. Read the commit message rule
+  from `AGENTS.md`, and from any file it points to (a commit guide,
+  CONTRIBUTING). Use it, word for word, in every commit step. Nothing found
+  there: ask the user once.
+- **Parent ticket:** not a lettered choice. Ask for the ID, or `none`, with
+  one line on why. `per-task` needs it and `single` uses it if there is one.
+  It is never an option. Never guess one. Unknown: write `ticket: ?` and say
+  so. `per-task` with none: ask again, or offer another setting.
+  `per-task` also means `ap-implement` creates one child ticket per task
+  under the parent. Choosing it is the yes.
+- **Shortcut:** `Use the defaults for implement, review and retries
+  (inline, frontier, 3)?` Yes: skip them. No: ask each in the shape above,
+  with its default. `parallel` waits for step 5.
 
 ## 3. Map the files
 
@@ -102,6 +128,7 @@ Reuse the names and patterns the codebase has.
   file. Some may: ask once whether to set `implement: parallel`, unless
   it is already set.
 - Each task ends with something you can test on its own.
+- Number the tasks from 1 in each plan.
 
 ## 6. Write each task
 
@@ -128,7 +155,8 @@ Reuse the names and patterns the codebase has.
   <one line on the approach if the signature and case leave a choice>
 - [ ] **Step 4: Run it, see it pass**
   Run: `<command>`  Expected: PASS
-- [ ] **Step 5: Commit**  <only as agreed in step 2: the command and message>
+- [ ] **Step 5: Commit**  <only as agreed in step 2: the command and
+  message, naming the task's ticket under `per-task`>
 ````
 
 - **Interfaces** names every interface, class, function or command the task
@@ -151,11 +179,12 @@ Reuse the names and patterns the codebase has.
 
 ## 7. Plan header
 
-Start the doc with `# Plan: <title>` (the concept title, unchanged),
-then **Goal** (one sentence), **Concept** (the doc path), **Approach**
-(two or three sentences), **Stack**, **Commits** (the agreed granularity,
-rule and issue mapping) and **Execution** in one line, for example:
-`implement: inline · review: frontier · retries: 3`.
+Start the doc with `# Plan: <title>` (the concept title, unchanged), or
+`# Plan <P>: <title>` for a stage. Then **Goal** (one sentence), **Stages**
+(staged work only: the list, this one marked), **Concept** (the doc path),
+**Approach** (two or three sentences), **Stack**, **Commits** (the agreed
+setting, the commit rule and the parent ticket) and **Execution** in one
+line, for example: `implement: inline · review: frontier · retries: 3`.
 
 ## 8. Check before you hand it over
 
@@ -164,26 +193,41 @@ rule and issue mapping) and **Execution** in one line, for example:
 - Every name, parameter and return type matches across tasks. Every
   `After` matches what the task consumes.
 - Every task has exactly one case. No code but signatures and commands.
+- Nothing is said twice. A point stays where it belongs: cut the other
+  mention or point to it.
 
 Fix what you find, then move on. No second pass.
 
-## 9. Output, then stop
+## 9. Check for blockers to implementation
 
-Save as `plan.md` in the concept folder. Give the path and a short list of
-your `my call` items for them to check. Ask for their yes. Changes asked:
-edit and ask again.
-Approved: `Plan approved: <folder>/plan.md. Nothing built.`
+Reread the plan as the implementer would. A blocker is anything the
+implementer would have to ask the user before it could even start: an
+interface or path the plan leaves out, a command that cannot run, a
+decision left open. Ask each one now, one at a time, and edit only the
+lines that change. Anything the implementer can decide itself is not a
+blocker. None: say `No blockers to implementation.`
+
+## 10. Output, then stop
+
+Save as `plan.md`, or `plan-<P>.md` for a stage, in the concept folder.
+Give the path and a short list of your `my call` items for them to check.
+Changes asked: edit the plan. Say: `Plan written: <folder>/<plan file>.
+Nothing built.` Staged: add the next stage's name and that `/ap-plan` writes
+its plan.
 
 Any option you got by asking, not from `AGENTS.md`: ask once, `Save these
 options to AGENTS.md?`, and list them. On a yes, add them to its `##
-Artificial Powers` section and change nothing else there. Then stop. The
-next step is theirs to start.
+Artificial Powers` section and change nothing else there. Then stop. They
+decide when to change the plan or move on.
 
 ## Never
 
 - Write code of any kind: product code, tests, scaffolding, config or
   snippets. Define signatures and commands only.
 - Install anything or run a commit. Edit `AGENTS.md` without a yes.
+- Overwrite a doc that exists. Edit only the lines that need to change.
+- Write plan prose in anything but plain English: short sentences, everyday
+  words. Signatures and commands stay exact.
 - Add a task for something the concept doc does not ask for. Note it in one
   line.
 - Fill in a default silently. Say it, marked `my call`.
