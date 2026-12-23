@@ -46,6 +46,6 @@ The style comes from the ponytail skills
 - A `## Never` list near the end.
 - A one-line boundary closes the file, such as "Writes one plan doc. Edits
   `AGENTS.md` only on a yes."
-- Short for its job. These skills run a multi-step workflow, so the current
-  size is the rough benchmark: about 1,150 to 1,650 words per skill. A skill
-  that grows well past that should be cut or split.
+- Short for its job. These skills run a multi-step workflow, so aim for about
+  1,000 to 2,000 words per skill. A skill that grows well past that should be
+  cut or split, after asking the user.
