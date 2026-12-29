@@ -28,6 +28,7 @@ as call arguments (`key=value`). Order: call argument, the plan's `Execution`
 line, `AGENTS.md`, default.
 
 - `concept-dir`: as in `ap-define`.
+- `context`: set in the plan (`ap-plan`). `none` or unset: skip the notes.
 - `implement`: `inline` (one context writes the test and the code),
   `subagent` (a fresh subagent writes the test, another writes the code) or
   `parallel` (`subagent`, with tasks the plan marks independent run at the
@@ -55,6 +56,11 @@ line, `AGENTS.md`, default.
 - Read the plan and `concept.md` from the folder. The concept doc is the
   authority. A conflict inside the plan is settled against it.
 - Say the settings you use, in one line.
+- The plan's `context` is `notes` or `notes+search`: read
+  `docs/architecture.md` before Task 1, and give subagents its path. Read
+  other code only where a task needs it. `notes+search`: query the plan's
+  search tool before reading files. It cannot be reached: say so and read
+  files.
 - `implement=subagent`, `parallel` or a fresh reviewer needs a subagent
   tool. None: say so, implement inline, and mark the review as a
   self-review (step 5).
@@ -118,7 +124,8 @@ line, `AGENTS.md`, default.
   the round ends.
 - A guide task has no test. Write the guide, then run every command and
   example in it and compare the output with what the guide says. It is
-  complete when they all match.
+  complete when they all match. A notes task is complete when every
+  interface it lists exists in the code with that signature.
 - Implement each interface exactly as the plan defines it. Test through the
   interfaces, never the internals. Everything the plan's Interfaces blocks do
   not name stays private, and the complexity lives behind them. A new public
@@ -169,9 +176,9 @@ line, `AGENTS.md`, default.
 - Reviewer prompt: `Review this branch against the plan and the concept doc.
   Change nothing: you are read-only. Check that each task's Case has a test
   of that name asserting exactly its expected result, not edited to pass
-  (see the ledger rulings), and that a guide matches how the code behaves.
-  Report only findings with a concrete case. Rank each Critical, Important
-  or Minor. Say what you did not check.`
+  (see the ledger rulings), and that a guide or the notes file matches how
+  the code behaves. Report only findings with a concrete case. Rank each
+  Critical, Important or Minor. Say what you did not check.`
 - Critical and Important: fix them in one pass. Each fix gets a test that
   fails first and then passes, and the whole suite stays green. Minor: ledger
   only. A finding you will not fix gets a ruling. No second review.

@@ -89,7 +89,8 @@ yourself, or move on to the next skill. To change the concept later, run
 Give it the concept title, or leave it out to pick from a list.
 
 - The skill reads `concept.md` and the code. Then it asks about the options one
-  at a time. The order is: scope, how to commit, your parent ticket ID, and then
+  at a time. The order is: scope, how to commit, your parent ticket ID, how later work
+  learns the codebase (the notes file question), and then
   one question offering the defaults for `implement`, `review` and `retries`.
   Each question describes the option in plain words (it never assumes you know
   it), gives lettered choices with a line each on what they change, and marks
@@ -178,6 +179,15 @@ when nothing else sets it.
   `never` leaves all commits to you. There is no default: `ap-plan` asks. The
   ticket ID is never an option, and is never guessed. The commit message rule is
   read from `AGENTS.md`.
+- **`context`**: how later work avoids re-reading your whole codebase, which
+  costs tokens. `notes` keeps a short summary file, `docs/architecture.md`
+  (the architecture, the interfaces others use, what each plan finished, and
+  technical debt and gotchas). Each plan ends with a task that updates it, and
+  `ap-plan` and `ap-implement` read it first. `notes+search` does the same and
+  adds a code-search tool (an MCP server or a local vector database) that the
+  implementer queries before reading files. It is untested. `ap-plan` asks for
+  the tool's name. `none` adds no work, but later plans may use many more
+  tokens. There is no default: `ap-plan` asks.
 - **`implement`**: how much separates the test from the code, and whether tasks
   run at the same time. `inline` has one context write the test and then the
   code. `subagent` has one fresh subagent write the test and another fresh one

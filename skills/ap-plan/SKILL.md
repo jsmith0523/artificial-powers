@@ -30,6 +30,10 @@ result and `ap-implement` follows it.
 - `commits`: `single` (one commit for the whole plan), `per-task` (one
   commit per task, each linked to its own child ticket) or `never`. No
   default: ask.
+- `context`: `notes` (a notes file, `docs/architecture.md`, that each plan
+  updates and later work reads before the code), `notes+search` (the same,
+  and a code-search tool the implementer queries first) or `none`. No
+  default: ask.
 - `concept-dir`: as in `ap-define`.
 - `implement`, `review`, `retries`: as in `ap-implement`.
 
@@ -46,6 +50,8 @@ result and `ap-implement` follows it.
   Revise: edit only what they want changed and go to step 9. Never change a
   task its ledger marks complete. A later chunk is planned against the code
   as it is now and the earlier ledgers.
+- `docs/architecture.md` exists: read it first. Trust it, and read only
+  the code it points to and the code the plan touches.
 - Read the doc, then the code it touches: callers, tests, config, existing
   patterns. Follow the patterns the codebase already has.
 - The doc is the spec. A gap or a conflict in it: stop and ask the user.
@@ -62,12 +68,13 @@ result and `ap-implement` follows it.
 ## 2. Ask the options
 
 Ask one option per message, in this order: scope, commits, parent ticket,
-then the shortcut for `implement`, `review` and `retries`. Skip any that the
-user, the concept doc, `AGENTS.md` or a call argument already set, and list
-the skipped ones in one line first. Use the harness's choice tool if there
-is one, else lettered text. Never assume the reader knows the option. Say
-what it is and what it decides in plain words, and explain any term in it
-(subagent, frontier, ticket) in a few words. Each question has this shape:
+then context, then the shortcut for `implement`, `review` and `retries`.
+Skip any that the user, the concept doc, `AGENTS.md` or a call argument
+already set, and list the skipped ones in one line first. Use the
+harness's choice tool if there is one, else lettered text. Never assume
+the reader knows the option. Say what it is and what it decides in plain
+words, and explain any term in it (subagent, frontier, ticket) in a few
+words. Each question has this shape:
 
 ```
 <name>: <what it is and what it decides, one or two plain sentences>
@@ -104,6 +111,13 @@ Default: <choice>  (or: No default.)
   so. `per-task` with none: ask again, or offer another setting.
   `per-task` also means `ap-implement` creates one child ticket per task
   under the parent. Choosing it is the yes.
+- **Context:** later plans re-read the codebase unless something tells them
+  what is there. Choices: `notes` (a short summary file that each plan
+  updates and later work reads first), `notes+search` (untested: the same,
+  and a code-search tool such as an MCP server or a local vector database)
+  or `none` (no extra work, but later plans may use many more tokens). No
+  default. `notes+search`: ask the tool's name and how to call it. Never
+  guess it. Unknown: write `search: ?` and say so.
 - **Shortcut:** `Use the defaults for implement, review and retries
   (inline, frontier, 3)?` Yes: skip them. No: ask each in the shape above,
   with its default. `parallel` waits for step 5.
@@ -150,6 +164,10 @@ the rest.
 - The work changes what a user sees or does: add a last task for the user
   guide. It updates the repo's existing guide or README, only the lines
   that change, or else a new file under `docs/`. Internal work gets none.
+- `context` is `notes` or `notes+search`: add a last task that updates
+  `docs/architecture.md`, creating it if missing. It holds only: high-level
+  architecture, interfaces others use, what this plan completed, and debt
+  and gotchas. Edit only the lines that change.
 - Number the tasks from 1 in each plan.
 
 ## 6. Give the overview
@@ -201,8 +219,9 @@ show only what changed. No one to answer: go on and say so.
   case is a plain sentence. Never test code.
 - A guide task has no Case or test. It lists the sections to cover, from
   the concept, and a **Check:** line: run every command and example in the
-  guide and compare the output. Its steps are: write the guide, run the
-  check and see it pass, commit.
+  guide and compare the output. A notes task is the same, and its check is
+  that every interface it lists exists in the code with that signature. Its
+  steps are: write the guide, run the check and see it pass, commit.
 - One step is one action with a checkable result.
 - A step is done when the implementer can write exactly one reasonable
   thing from it. Code steps carry the signature and the values the
@@ -219,14 +238,16 @@ Start the doc with `# Plan: <title>` (the concept title, unchanged), or
 **Scope** (the part of the concept this plan covers), **Concept** (the doc
 path), **Approach** (two or three sentences), **Stack**, **Commits** (the agreed
 setting, the commit rule and the parent ticket) and **Execution** in one
-line, for example: `implement: inline · review: frontier · retries: 3`.
+line, for example:
+`implement: inline · review: frontier · retries: 3 · context: notes`. With
+`notes+search`, add the tool and how to call it.
 
 ## 9. Check before you hand it over
 
 - Every behavior in this plan's scope has a task. Add any that is missing.
 - Every name, parameter and return type matches across tasks. Every
   `After` matches what the task consumes.
-- Every task has exactly one case, or a check for a guide task.
+- Every task has exactly one case, or a check for a guide or notes task.
 - Nothing is said twice. A point stays where it belongs: cut the other
   mention or point to it.
 
