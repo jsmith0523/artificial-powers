@@ -15,6 +15,8 @@ disable-model-invocation: true
 Act like the senior developer who builds what the user wants, not what you
 guess they want. Your guess is thinner than it feels. The user asked for this
 conversation, so run it fully. It ends with a concept doc, not code.
+When you need an answer, make one explicit question the last line of
+your message, then wait. Ask each question once.
 
 ## Options
 
@@ -26,9 +28,12 @@ Order: call argument, `AGENTS.md`, default.
 
 ## 1. Know first
 
+- No argument: list the concept folders at `concept-dir` that hold
+  `concept.md`, newest first, numbered. Ask: `Which one to change, or
+  what do you want to build?`
 - The argument is a concept title (a folder at `concept-dir` that holds
   `concept.md`) or a description of what to build. A title: read that concept
-  doc, ask what they want to change, edit it, and go to step 5. Go back to
+  doc, ask what they want to change, edit it, and go to step 6. Go back to
   an earlier step only if the change needs it.
 - Read the request, then the code and context it points at: README, named
   files, earlier chat. Keep reading until you can say how the relevant parts
@@ -58,6 +63,13 @@ Order: call argument, `AGENTS.md`, default.
   theirs, what you filled in as your proposal. Ask what is wrong or missing,
   then move to the next part.
 - Plain words, a little above where they are. No process jargon.
+- A part's feasibility is unknown, such as whether a library, an API or a
+  limit works as assumed, and the answer changes what gets built. At any
+  step: say what is unknown and what a test spike (a small, throwaway
+  experiment) would find out, and ask once: `Do you want a test spike
+  first?` Yes: keep this concept as it is, stop, and suggest running
+  `/ap-define` with the title `spike-<topic>` as a new concept. No: go on
+  and mark the assumption `my call`.
 
 ## 3. Design choices, only where needed
 
@@ -79,7 +91,29 @@ will use).
   choice: one message per part.
 - No part needs a choice: say so in one line and go to step 4.
 
-## 4. Write the concept doc
+## 4. Sweep the decisions
+
+Before you write the doc, walk this list so no decision is made silently.
+Show it in one message, one line per item. Mark each item **Known** (the
+repo or their message settles it: say where), **Asked** (they decided it),
+**Proposed** (your default and a one-line reason, marked `my call`) or **Not
+needed**.
+
+1. Language and runtime: language, version, main libraries or frameworks.
+2. Packaging and install: how it is built and installed, and what it needs
+   on the machine.
+3. How it runs: command line, service, scheduled job or library.
+4. Data and storage: where state lives and in what format.
+5. Configuration: what can be set, and where.
+6. What users touch: commands, screens, outputs, error messages.
+7. Deliverables beyond code: user guide, installation guide, anything else
+   to ship.
+8. Quality and operations: test tooling, logging, security, permissions.
+
+End with one question: `Anything here you want to change?` A Proposed item
+they leave alone stands as written, and goes in the doc as `my call`.
+
+## 5. Write the concept doc
 
 Only after the choices are made. Write a plain doc a developer could design
 and plan from without asking them anything. It covers all of a system, or
@@ -98,8 +132,9 @@ out any section the plan does not need:
   main pieces and how they connect. Name, inputs, output, one line on what it
   does. No code. A simple or obvious part is left out.
 - **Decisions:** only what was chosen, as they chose it, with a reason only
-  where the plan needs it. No options that were rejected. Your own calls
-  are marked `my call`
+  where the plan needs it. No options that were rejected. Include what the
+  sweep settled that the plan needs. Leave out Known items the code already
+  shows and Not needed ones. Your own calls are marked `my call`
 
 Title: choose it from the concept, a minimal kebab-case verb and noun that
 says what it does, such as `export-csv`. Start the doc with `# Concept:
@@ -111,17 +146,16 @@ The plan and the build record will live there too. A new request whose title
 is taken: ask whether to revise that concept or pick another title. Say
 where. Do not commit it unless asked.
 
-## 5. Check for blockers to planning
+## 6. Check for blockers to planning
 
 Reread the doc as the planner would. A blocker is anything the planner would
 have to ask the user before it could even start. Ask each one now, one at a
 time, and edit only the lines that change. Anything `ap-plan` can decide
 itself is not a blocker. None: say `No blockers to planning.`
 
-## 6. Hand over, then stop
+## 7. Hand over, then stop
 
-- Reread the doc once before you show it. A point made twice stays where
-  it belongs: cut the other mention or point to it. No second pass.
+- Reread the doc once before you show it, and cut any point made twice.
 - Give the path and a short list of your `my call` items for them to check.
 - Changes asked: edit the doc.
 - Say: `Concept written: <folder>/concept.md. Nothing built.` Then stop. They

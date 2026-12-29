@@ -8,7 +8,7 @@ description: >
   commands, writes no code, not even tests. Writes the plan doc and stops.
   Needs the concept doc. Use only when the user calls /ap-plan or says
   "plan this", "write the plan".
-argument-hint: "<concept title>"
+argument-hint: "[concept title]"
 disable-model-invocation: true
 ---
 
@@ -18,6 +18,8 @@ exact interface and the case to prove. What they cannot know is what you
 decided. Write those decisions down, and nothing else. All code, tests
 included, is written later by `ap-implement`. A plan longer than the code it
 describes has written the code instead.
+When you need an answer, make one explicit question the last line of
+your message, then wait. Ask each question once.
 
 ## Options
 
@@ -33,18 +35,27 @@ result and `ap-implement` follows it.
 
 ## 1. Read the concept
 
+- No argument: list the concept folders at `concept-dir` that hold
+  `concept.md`, newest first, numbered. Ask: `Which one?` None: say
+  `No concept doc. Run /ap-define first.` and stop.
 - The argument is the concept title (a folder at `concept-dir`) or the path
   to that folder. No such folder, or no `concept.md` in it: say `No concept
   doc. Run /ap-define first.` and stop.
 - A plan already exists (`plan.md` or `plan-<P>.md`): ask whether to revise
   one or plan the next chunk, the part of the concept no plan covers.
-  Revise: edit only what they want changed and go to step 8. Never change a
+  Revise: edit only what they want changed and go to step 9. Never change a
   task its ledger marks complete. A later chunk is planned against the code
   as it is now and the earlier ledgers.
 - Read the doc, then the code it touches: callers, tests, config, existing
   patterns. Follow the patterns the codebase already has.
 - The doc is the spec. A gap or a conflict in it: stop and ask the user.
   Never patch the concept inside the plan.
+- Something the plan rests on is unproven, such as whether a library, an API
+  or a limit works as assumed. At any step: say what is unknown and what a
+  test spike (a small, throwaway experiment) would find out, and ask once:
+  `Do you want a test spike first?` Yes: keep this plan as it is, stop, and
+  suggest running `/ap-define` with the title `spike-<topic>` as a new
+  concept. No: go on and mark the assumption `my call`.
 - Whatever the doc leaves to the plan is yours to decide: detailed design,
   interfaces, files, the case per task, order of work. Mark each `my call`.
 
@@ -65,13 +76,22 @@ B) <choice>: <what choosing it changes, one line>
 Default: <choice>  (or: No default.)
 ```
 
-- **Scope:** the whole concept in one plan, or only the first chunk of
-  valuable work. No default. A chunk: propose the most valuable slice the
-  user can use or see working, with a name and one line on what they get. Do
-  not ask them to define the value. Ask only if they want a different chunk.
-  Plan that chunk and leave the rest to later plans, which ask this again
-  for what remains. Plans are `plan-1.md`, `plan-2.md`. The whole concept:
-  one `plan.md`.
+- **Scope:** not a lettered choice. Break the concept into small chunks that
+  each give the user something of value. Order them by importance, most
+  important first, without asking the user to rank them or define the value.
+  Show a numbered list, each item in this form, with the whole concept as
+  the last item:
+
+  ```
+  1. <name>
+     Description: <what it is, one or two plain sentences>
+     Part implemented: <the parts of the concept it builds>
+     Value: <what the user can do or see afterwards>
+  ```
+
+  Ask which they want to turn into a plan. Later plans ask again, listing
+  only what no plan covers yet. Plans are `plan-1.md`, `plan-2.md`. The whole
+  concept in one go: one `plan.md`.
 - **Commits:** `single`, `per-task` or `never`. No default. A commit step
   appears only where a commit happens: `single` in the last task,
   `per-task` in every task, `never` nowhere. Read the commit message rule
@@ -116,8 +136,6 @@ the rest.
   appear in no interface. Internal helpers are the implementer's: the plan
   names none.
 
-Reuse the names and patterns the codebase has.
-
 ## 5. Cut the tasks
 
 - A task is the smallest unit with its own test cycle. Setup, config and
@@ -129,9 +147,21 @@ Reuse the names and patterns the codebase has.
   file. Some may: ask once whether to set `implement: parallel`, unless
   it is already set.
 - Each task ends with something you can test on its own.
+- The work changes what a user sees or does: add a last task for the user
+  guide. It updates the repo's existing guide or README, only the lines
+  that change, or else a new file under `docs/`. Internal work gets none.
 - Number the tasks from 1 in each plan.
 
-## 6. Write each task
+## 6. Give the overview
+
+Before you write the tasks, give the user an overview of the plan in plain
+words: the files, the interfaces, the tasks in order and your `my call`
+choices. Give enough detail on each for them to see the tradeoffs. End with
+one question: `Is this acceptable, should anything change, or should I
+explain anything in brief, high-level terms?` Changes asked: make them and
+show only what changed. No one to answer: go on and say so.
+
+## 7. Write each task
 
 ````markdown
 ### Task N: <name>
@@ -169,6 +199,10 @@ Reuse the names and patterns the codebase has.
   name, and the test asserts exactly the expected result. Failure and other
   cases are the implementer's to test, and the plan does not list them. A
   case is a plain sentence. Never test code.
+- A guide task has no Case or test. It lists the sections to cover, from
+  the concept, and a **Check:** line: run every command and example in the
+  guide and compare the output. Its steps are: write the guide, run the
+  check and see it pass, commit.
 - One step is one action with a checkable result.
 - A step is done when the implementer can write exactly one reasonable
   thing from it. Code steps carry the signature and the values the
@@ -178,7 +212,7 @@ Reuse the names and patterns the codebase has.
 - No "TBD", "handle edge cases", "add validation", "write tests for the
   above", or a name no task defines.
 
-## 7. Plan header
+## 8. Plan header
 
 Start the doc with `# Plan: <title>` (the concept title, unchanged), or
 `# Plan <P>: <title>` for a numbered plan. Then **Goal** (one sentence),
@@ -187,18 +221,18 @@ path), **Approach** (two or three sentences), **Stack**, **Commits** (the agreed
 setting, the commit rule and the parent ticket) and **Execution** in one
 line, for example: `implement: inline · review: frontier · retries: 3`.
 
-## 8. Check before you hand it over
+## 9. Check before you hand it over
 
 - Every behavior in this plan's scope has a task. Add any that is missing.
 - Every name, parameter and return type matches across tasks. Every
   `After` matches what the task consumes.
-- Every task has exactly one case. No code but signatures and commands.
+- Every task has exactly one case, or a check for a guide task.
 - Nothing is said twice. A point stays where it belongs: cut the other
   mention or point to it.
 
 Fix what you find, then move on. No second pass.
 
-## 9. Check for blockers to implementation
+## 10. Check for blockers to implementation
 
 Reread the plan as the implementer would. A blocker is anything the
 implementer would have to ask the user before it could even start: an
@@ -207,7 +241,7 @@ decision left open. Ask each one now, one at a time, and edit only the
 lines that change. Anything the implementer can decide itself is not a
 blocker. None: say `No blockers to implementation.`
 
-## 10. Output, then stop
+## 11. Output, then stop
 
 Save as `plan.md`, or `plan-<P>.md` for a chunk, in the concept folder.
 Give the path and a short list of your `my call` items for them to check.

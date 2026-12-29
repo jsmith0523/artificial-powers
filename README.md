@@ -45,7 +45,9 @@ cheaper model can implement.
 
 Open your project in your coding agent and run the three skills in order. Each
 one does one job, writes one kind of file, and stops. You review the file and
-start the next step yourself. Nothing is built until step 3.
+start the next step yourself. Nothing is built until step 3. Whenever a skill
+needs your answer, the last line of its message is one explicit question, so it
+is clear it is waiting. It asks each question once.
 
 **Before you start (optional).** Add a `## Artificial Powers` section to your
 repo's `AGENTS.md` if you want to set how the skills work (see Options below).
@@ -60,8 +62,16 @@ Describe what you want, in a sentence or a paragraph.
   found. It asks one question at a time, and only what the code and your
   message do not already answer.
 - It plays your answers back in short chunks so you can correct them.
+- If it cannot tell whether something will work, it says so and offers a test
+  spike: a small, throwaway experiment, run as its own concept with a title such
+  as `spike-topic`. `ap-plan` does the same for anything the plan rests on.
 - Only where a part has a real choice, it sketches two or three approaches and
   recommends one. Simple parts get no design.
+- Before writing, it walks a checklist of decisions so none is made quietly:
+  language and runtime, packaging and install, how it runs, data, configuration,
+  what users touch, guides and other deliverables, and quality and operations.
+  Each is marked as already known from your code, decided by you, or proposed
+  by the skill for you to change.
 - It writes `concept.md`: what you want and why, goals and non-goals, what the
   system does, the interfaces and main pieces, and your decisions. Anything it
   decided itself is marked `my call`, so you can check those first.
@@ -76,26 +86,35 @@ yourself, or move on to the next skill. To change the concept later, run
 
 ### 2. Plan the work: `/ap-plan export-csv`
 
-Give it the concept title.
+Give it the concept title, or leave it out to pick from a list.
 
 - The skill reads `concept.md` and the code. Then it asks about the options one
-  at a time, each in the same shape: the option's name, a plain description of
-  what it is and what it decides (it never assumes you know it), lettered
-  choices with a line each on what they change, and the default. The order is:
-  the whole concept or the first valuable chunk, how to commit, your parent ticket ID, and then one
-  question offering the defaults for `implement`, `review` and `retries`. It
-  skips anything you have already set in `AGENTS.md` or on the call, and tells
-  you which.
-- For a chunk, it proposes the most valuable slice, one that gives you something
-  you can use. You only say whether you want a different one. It writes the
-  plan for that chunk only, as `plan-1.md`, and leaves the rest. Run it again
-  later and it asks the same question about what remains, for `plan-2.md`.
-  Planning the whole concept gives a single `plan.md`.
+  at a time. The order is: scope, how to commit, your parent ticket ID, and then
+  one question offering the defaults for `implement`, `review` and `retries`.
+  Each question describes the option in plain words (it never assumes you know
+  it), gives lettered choices with a line each on what they change, and marks
+  the default. It skips anything you have already set in `AGENTS.md` or on the
+  call, and tells you which.
+- For scope, it breaks the concept into small chunks that each give you
+  something of value, ordered by importance. You do not rank them. It shows a
+  numbered list, and each item has a description, the part of the concept it
+  builds and the value you get. The last item is the whole concept. You pick
+  which one to turn into a plan. A chunk becomes `plan-1.md`. Run it again later
+  and it lists only what remains, for `plan-2.md`. The whole concept gives a
+  single `plan.md`.
+- Before writing the tasks, it gives you an overview in plain words: the files,
+  the interfaces, the tasks in order and its own `my call` choices, with enough
+  detail to see the tradeoffs. It asks whether that is acceptable or anything
+  should change, and whether you want anything explained in brief, high-level
+  terms.
 - It writes the plan: the files to touch, the exact interface definitions
   (signatures only), and a list of small tasks. Each task has one test case
   that describes the main success flow, and says which earlier tasks it
   depends on. If some tasks are independent, it asks whether to run them in
-  parallel.
+  parallel. When the work changes what a user sees or does, the last task is
+  a user guide: it updates your existing guide or README, or adds a file under
+  `docs/`. It has no test. The implementer runs every example in the guide
+  instead, and checks the output matches.
 - Before it stops, it rereads the plan as the implementer would and asks you
   about anything the implementer could not start without.
 - It lists its own `my call` decisions for you to check.
@@ -107,7 +126,7 @@ again.
 
 ### 3. Implement the plan: `/ap-implement export-csv`
 
-Give it the concept title again.
+Give it the concept title again, or leave it out to pick from a list.
 
 - The skill creates a branch if you are on `main`, and runs your tests once to
   get a baseline.

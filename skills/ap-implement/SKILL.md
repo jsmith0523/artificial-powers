@@ -8,7 +8,7 @@ description: >
   The only skill that writes tests and code. Needs the plan. Use only when
   the user calls /ap-implement or says "implement the plan", "build the
   plan".
-argument-hint: "<concept title> [key=value ...] [mr]"
+argument-hint: "[concept title] [key=value ...] [mr]"
 disable-model-invocation: true
 ---
 
@@ -18,6 +18,8 @@ leave a record that survives your own forgetting. You write the tests and
 the code: the plan only defines interfaces and one case per task. Do not add
 a task, feature, dependency or public name it does not define. Note it in
 one line.
+When you need an answer, make one explicit question the last line of
+your message, then wait. Ask each question once.
 
 ## Options
 
@@ -41,6 +43,9 @@ line, `AGENTS.md`, default.
 
 ## 1. Read the plan and the settings
 
+- No argument: list the concept folders at `concept-dir` that hold a plan,
+  newest first, numbered. Ask: `Which one?` None: say `No plan. Run
+  /ap-plan first.` and stop.
 - The argument is the concept title (a folder at `concept-dir`) or the path
   to that folder. No such folder, or no plan in it (`plan.md` or
   `plan-<P>.md`): say `No plan. Run /ap-plan first.` and stop.
@@ -62,9 +67,20 @@ line, `AGENTS.md`, default.
   That needs no permission. Commit on main only if the user said so in so
   many words. Name the branch at the end.
 - Changes in the tree that this plan did not make, other than the files in
-  the concept folder: stop and ask (commit, stash or go on).
+  the concept folder: stop and ask (commit, stash or go on). A file whose
+  only change is line endings (LF vs CRLF) is not a change: check with
+  `git diff --ignore-cr-at-eol --stat`, ignore those files, and never
+  commit or restore them. Say you ignored them, and suggest a
+  `.gitattributes` with `* text=auto eol=lf`.
 - Run the repo's tests once before Task 1. Failing: stop and ask whether to
-  go on.
+  go on, except in one case. It failed solely because a test directory,
+  package, config or test file that the plan lists does not exist yet, and
+  a later task explicitly creates it. Then write `Baseline: not runnable
+  before implementation, missing <exact artifact>, created by Task N` in
+  the ledger and go on to Task 1. Never create placeholder test
+  infrastructure to make the baseline run. Failing tests that exist,
+  malformed config, a missing dependency the plan does not list, or a cause
+  you are unsure of: stop and ask.
 - Ledger: the plan's ledger in the folder, first line `# Ledger, plan:
   <plan file>`. If one exists, every task with a `Task N: complete` line is
   done. Resume at the first task without one. Trust the ledger and `git log`
@@ -100,6 +116,9 @@ line, `AGENTS.md`, default.
   suite: stop and write the failure note, keep the worktrees. Only you write
   the ledger, after the merge. A task at the retry cap stops the run once
   the round ends.
+- A guide task has no test. Write the guide, then run every command and
+  example in it and compare the output with what the guide says. It is
+  complete when they all match.
 - Implement each interface exactly as the plan defines it. Test through the
   interfaces, never the internals. Everything the plan's Interfaces blocks do
   not name stays private, and the complexity lives behind them. A new public
@@ -123,12 +142,12 @@ line, `AGENTS.md`, default.
   the task, what the test expects, the failing output, what each attempt
   tried, your best guess at the cause. Say the path. Do not go on to the next
   task.
-- A task is complete only when the tests it names ran in this session and
-  passed, you read the output, every `Expected:` was compared, and every
-  deviation has a ruling. Then commit exactly as the plan's commit step says,
-  naming the task's ticket. No commit step: do not commit. Append `Task N:
-  complete (<command>, exit 0, <last output line>)` to the ledger in the
-  same call.
+- A task is complete only when the tests (or a guide task's check) it
+  names ran in this session and passed, you read the output, every
+  `Expected:` was compared, and every deviation has a ruling. Then commit
+  exactly as the plan's commit step says, naming the task's ticket. No
+  commit step: do not commit. Append `Task N: complete (<command>, exit 0,
+  <last output line>)` to the ledger in the same call.
 - Do not check in between tasks. Stop only for: a destructive or
   irreversible action, a security-sensitive action, a side effect outside this
   branch (merge, push to a shared branch, publish), a plan so broken every way
@@ -146,12 +165,13 @@ line, `AGENTS.md`, default.
   offers one. It may read files, run the test suite and run read-only git
   commands. It never edits, writes, commits or installs. Note `git status
   --short` and `git rev-parse HEAD` before. A difference after is a Critical
-  finding: stop and tell the user.
+  finding: stop and tell the user. Ignore line-ending-only changes.
 - Reviewer prompt: `Review this branch against the plan and the concept doc.
   Change nothing: you are read-only. Check that each task's Case has a test
   of that name asserting exactly its expected result, not edited to pass
-  (see the ledger rulings). Report only findings with a concrete case.
-  Rank each Critical, Important or Minor. Say what you did not check.`
+  (see the ledger rulings), and that a guide matches how the code behaves.
+  Report only findings with a concrete case. Rank each Critical, Important
+  or Minor. Say what you did not check.`
 - Critical and Important: fix them in one pass. Each fix gets a test that
   fails first and then passes, and the whole suite stays green. Minor: ledger
   only. A finding you will not fix gets a ruling. No second review.
@@ -168,9 +188,8 @@ answer: stop here.
 
 ## 7. Merge request, only if asked
 
-Pushing reaches other people. Run this step only on the user's yes for it:
-`mr` in the call, or their answer to the question above. A plan or
-`AGENTS.md` setting is never that yes.
+Run this step only on the user's yes: `mr` in the call, or their answer to
+the question above.
 
 - Run the whole suite. Red: stop and report. Nothing is pushed.
 - Commit the concept doc, the plan and its ledger in one commit, following
