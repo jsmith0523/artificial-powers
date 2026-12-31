@@ -150,7 +150,7 @@ line, `AGENTS.md`, default.
   the task, what the test expects, the failing output, what each attempt
   tried, your best guess at the cause. Say the path. Do not go on to the next
   task.
-- A task is complete only when the tests (or a guide task's check) it
+- A task is complete only when the tests (or a guide or notes task's check) it
   names ran in this session and passed, you read the output, every
   `Expected:` was compared, and every deviation has a ruling. Then commit
   exactly as the plan's commit step says, naming the task's ticket. No
