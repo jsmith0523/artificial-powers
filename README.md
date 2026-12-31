@@ -70,8 +70,8 @@ Describe what you want, in a sentence or a paragraph.
 - Before writing, it walks a checklist of decisions so none is made quietly:
   language and runtime, packaging and install, how it runs, data, configuration,
   what users touch, guides and other deliverables, and quality and operations.
-  Each is marked as already known from your code, decided by you, or proposed
-  by the skill for you to change.
+  Each is marked as already known from your code, decided by you, proposed by
+  the skill for you to change, or not needed.
 - It writes `concept.md`: what you want and why, goals and non-goals, what the
   system does, the interfaces and main pieces, and your decisions. Anything it
   decided itself is marked `my call`, so you can check those first.
@@ -111,11 +111,11 @@ Give it the concept title, or leave it out to pick from a list.
 - It writes the plan: the files to touch, the exact interface definitions
   (signatures only), and a list of small tasks. Each task has one test case
   that describes the main success flow, and says which earlier tasks it
-  depends on. If some tasks are independent, it asks whether to run them in
-  parallel. When the work changes what a user sees or does, the last task is
-  a user guide: it updates your existing guide or README, or adds a file under
-  `docs/`. It has no test. The implementer runs every example in the guide
-  instead, and checks the output matches.
+  depends on. If some tasks are independent and you chose `per-task` commits, it
+  asks whether to run them in parallel. When the work changes what a user sees
+  or does, a task at the end is a user guide: it updates your existing guide or
+  README, or adds a file under `docs/`. It has no test. The implementer runs
+  every example in the guide instead, and checks the output matches.
 - Before it stops, it rereads the plan as the implementer would and asks you
   about anything the implementer could not start without.
 - It lists its own `my call` decisions for you to check.
@@ -175,8 +175,11 @@ when nothing else sets it.
   ticket cannot have child tickets). `per-task` makes one commit per task, after
   its test passes. It needs the parent ticket ID, and `ap-implement` creates one
   child ticket per task under it, so progress is tracked in your ticket system.
-  Choosing `per-task` is your go-ahead for creating those tickets.
-  `never` leaves all commits to you. There is no default: `ap-plan` asks. The
+  Choosing `per-task` is your go-ahead for creating those tickets. Fixes from the
+  final review go in one extra commit, under the parent ticket. The concept doc,
+  plan and ledger go in one more commit if you open a merge request.
+  `never` leaves all commits to you, so `ap-implement` opens no merge request,
+  even with `mr` on the call. There is no default: `ap-plan` asks. The
   ticket ID is never an option, and is never guessed. The commit message rule is
   read from `AGENTS.md`.
 - **`context`**: how later work avoids re-reading your whole codebase, which
@@ -194,7 +197,8 @@ when nothing else sets it.
   write the code, and each retry gets a new implementer. Use it for weaker
   open-weight models, at a higher token cost. `parallel` is `subagent`, and
   also runs tasks the plan marks as independent at the same time, each in its
-  own worktree, then merges them one at a time. Default `inline`.
+  own worktree, then merges them one at a time. It needs `per-task` commits. With
+  any other `commits` setting, it runs as `subagent`. Default `inline`.
 - **`review`**: who reviews the whole branch, once, at the end. `frontier` uses
   the strongest model available in a fresh context, `local` uses a fresh context
   of the same model, and `none` skips the review. Default `frontier`.

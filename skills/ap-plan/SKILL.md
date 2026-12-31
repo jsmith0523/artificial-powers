@@ -158,8 +158,9 @@ the rest.
 - Order tasks so everything a task uses already exists.
 - Set each task's `After` to the tasks whose Produces it consumes. Tasks
   that do not lead to each other may run together, so give them no shared
-  file. Some may: ask once whether to set `implement: parallel`, unless
-  it is already set.
+  file. Some may, and Commits is `per-task`: ask once whether to set
+  `implement: parallel`, unless it is already set. `parallel` is set with
+  other Commits: say so and record `subagent`.
 - Each task ends with something you can test on its own.
 - The work changes what a user sees or does: add a last task for the user
   guide. It updates the repo's existing guide or README, only the lines

@@ -6,6 +6,8 @@ explains them to users.
 
 ## Before committing
 
+Always ask the user before committing or pushing.
+
 Look at the changes made, and review the skills against these three rules.
 
 1. **Follows the style below.**

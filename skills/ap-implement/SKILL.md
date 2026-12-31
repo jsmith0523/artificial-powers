@@ -112,7 +112,8 @@ line, `AGENTS.md`, default.
   constraints, never any implementation. The second implements from the
   task text, the frozen test's path, the interfaces it uses, any ledger
   rulings that touch them and the concept's constraints.
-- `implement=parallel`: work in rounds. A round is every task not complete
+- `implement=parallel`: needs Commits `per-task`. Otherwise say so and run as
+  `subagent`. Work in rounds. A round is every task not complete
   whose `After` tasks are all complete. Of tasks that share a file, only the
   lowest-numbered joins the round. Run each task as above in its own
   worktree and branch off the work branch (the harness's worktree tool, else
@@ -181,13 +182,20 @@ line, `AGENTS.md`, default.
   Critical, Important or Minor. Say what you did not check.`
 - Critical and Important: fix them in one pass. Each fix gets a test that
   fails first and then passes, and the whole suite stays green. Minor: ledger
-  only. A finding you will not fix gets a ruling. No second review.
+  only. A finding you will not fix gets a ruling. No second review. Then
+  commit the fixes, following the plan's commit message rule and `AGENTS.md`.
+  `per-task`: one extra commit, naming the parent ticket. `single`: amend the
+  plan's one commit. If that commit is already pushed: stop and ask. `never`:
+  do not commit.
 
 ## 6. Report
 
 Say: branch name, tasks complete, who reviewed, `Rulings I made` (each with
 its cost if wrong), `Deferred minors`, and the ledger path. Then:
 `Implementation done: <branch>. Not pushed, not merged.`
+
+The plan's Commits is `never`: say `Nothing committed, so no merge request.`
+and stop here, even with `mr` in the call.
 
 `mr` was in the call: go to step 7. `mr: never`: stop here. Otherwise ask
 once: `Push the branch and open a merge request?` No yes, or no one to
@@ -199,8 +207,10 @@ Run this step only on the user's yes: `mr` in the call, or their answer to
 the question above.
 
 - Run the whole suite. Red: stop and report. Nothing is pushed.
-- Commit the concept doc, the plan and its ledger in one commit, following
-  the plan's Commits section and `AGENTS.md`.
+- Commit the concept doc, the plan and its ledger, following the plan's
+  commit message rule and `AGENTS.md`. `per-task`: one extra commit.
+  `single`: amend the plan's one commit. If that commit is already pushed:
+  stop and ask.
 - Push with `git push -u origin <branch>`. Rejected: stop and report.
 - Open the merge request against `base` with `glab mr create`, else the link
   GitLab prints on push. Follow the repo's template and `AGENTS.md`. Not sure
