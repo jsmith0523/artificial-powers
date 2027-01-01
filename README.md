@@ -123,7 +123,8 @@ Give it the concept title, or leave it out to pick from a list.
   so if you agree.
 
 It writes no code and no tests. To change the plan, run `/ap-plan export-csv`
-again.
+again. Once work has started, tasks keep their numbers so they still match their
+tickets, and a new task gets a new number.
 
 ### 3. Implement the plan: `/ap-implement export-csv`
 
@@ -152,7 +153,8 @@ Give it the concept title again, or leave it out to pick from a list.
 
 With several plans, `ap-implement` runs the first plan that is not finished, and
 says which one. You can also name one. A plan is finished once its tasks are
-done and reviewed and the merge request question is settled. Each plan has its
+done and reviewed and the merge request question is settled. If a push you
+agreed to did not go through, the next run comes back to it. Each plan has its
 own ledger (`ledger-2.md`) and failure notes (`failure-2-3.md`: plan 2, task 3),
 and works on its own branch (`export-csv-2`), which starts from the branch you
 are on. A single plan uses `ledger.md` and `failure-<N>.md`.

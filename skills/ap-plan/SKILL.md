@@ -48,8 +48,12 @@ result and `ap-implement` follows it, unless its call says otherwise.
 - A plan already exists (`plan.md` or `plan-<P>.md`): ask whether to revise
   one or plan the next chunk, the part of the concept no plan covers.
   Revise: edit only what they want changed and go to step 9. Never change a
-  task its ledger marks complete. A later chunk is planned against the code
-  as it is now and the earlier ledgers.
+  task its ledger marks complete. Once there is a ledger, tasks keep their
+  numbers: its tickets and notes use them. A new task, or one with a different
+  job, gets the next number that neither the plan nor the ledger has used, and
+  goes where it runs. A removed task has a ticket: say it stays open.
+  A later chunk is planned against the code as it is now and the earlier
+  ledgers.
 - `docs/architecture.md` exists: read it first. Trust it, and read only
   the code it points to and the code the plan touches.
 - Read the doc, then the code it touches: callers, tests, config, existing

@@ -71,10 +71,10 @@ line, `AGENTS.md`, default.
   to that folder. No such folder, or no plan in it (`plan.md` or
   `plan-<P>.md`): say `No plan. Run /ap-plan first.` and stop.
 - Pick the plan the user names, else the first that is not finished: its
-  ledger has a task not complete, or no `Done` line after the last one. All
-  finished: take the newest. Say which. `plan.md` has `ledger.md` and
-  `failure-<N>.md`. `plan-<P>.md` has `ledger-<P>.md` and
-  `failure-<P>-<N>.md`. N is the task.
+  ledger has a task not complete, or no `Done` line after the last task and
+  the last `Not pushed:` line. All finished: take the newest. Say which.
+  `plan.md` has `ledger.md` and `failure-<N>.md`. `plan-<P>.md` has
+  `ledger-<P>.md` and `failure-<P>-<N>.md`. N is the task.
 - Read the plan and `concept.md` from the folder. The concept doc is the
   authority. A conflict inside the plan is settled against it.
 - Say the settings you use, in one line.
@@ -127,10 +127,10 @@ line, `AGENTS.md`, default.
   you are unsure of: stop and ask.
 - Ledger: the plan's ledger in the folder, first line `# Ledger, plan:
   <plan file>`. If one exists, every task with a `Task N: complete` line is
-  done. Resume at the first task without one. Trust the ledger and `git log`
-  over your memory. The failure note for that task: read it first. Every
-  task complete: go to step 5, or to step 6 if a `Final review:` line follows
-  the last task.
+  done. Resume at the first task in the plan without one. Trust the ledger
+  and `git log` over your memory. The failure note for that task: read it
+  first. Every task complete: go to step 5, or to step 6 if a `Final review:`
+  line follows the last task.
 - The plan's ticket is `?` and Commits is not `never`: ask for the ID, or
   `none`, and record it in the ledger. `none`: create no tickets, and commits
   link none.
@@ -244,6 +244,9 @@ Add `Done` to the ledger once a push is agreed or ruled out, before the
 documents are committed. No one to answer: leave it out, so the next run asks
 again.
 
+A `Not pushed:` line with no `Done` after it: say why the push stopped. Unless
+`mr` is in the call, ask the question below for the push it names.
+
 The plan's Commits is `never`: say `Commits is never, so no merge request.`
 and stop here. The user asked for `mr` or `push=trunk`: ask instead, `That
 needs the work committed. Commit it all in one commit?` No: stop here. Yes:
@@ -263,7 +266,8 @@ answer: stop here.
 ## 7. Push, only if asked
 
 Run this step only on the user's yes: `mr` in the call, or their answer in
-step 6.
+step 6. Any stop before the push is done: add `Not pushed: <mr or push=trunk>,
+<why>` to the ledger, so the next run comes back to it.
 
 - Run the whole suite. Red: say what fails and ask `Go on anyway?` Yes: name
   the failures in the merge request, or in your last message. No: stop.
