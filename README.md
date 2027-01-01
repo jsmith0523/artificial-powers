@@ -45,9 +45,10 @@ cheaper model can implement.
 
 Open your project in your coding agent and run the three skills in order. Each
 one does one job, writes one kind of file, and stops. You review the file and
-start the next step yourself. Nothing is built until step 3. Whenever a skill
-needs your answer, the last line of its message is one explicit question, so it
-is clear it is waiting. It asks each question once.
+start the next step yourself. Nothing is built until step 3, unless you say
+"just build it". Whenever a skill needs your answer, the last line of its message
+is one explicit question, so it is clear it is waiting. It asks each question
+once.
 
 **Before you start (optional).** Add a `## Artificial Powers` section to your
 repo's `AGENTS.md` if you want to set how the skills work (see Options below).
@@ -140,7 +141,8 @@ Give it the concept title again, or leave it out to pick from a list.
 - The skill creates a branch if you are on your trunk (the repo's default
   branch, such as `main`), the `base` branch or another plan's branch, unless
   you told it to work there. It asks if it cannot tell which branch is the
-  trunk. Then it runs your tests once to get a baseline.
+  trunk. In a new project with no git repo or no commit, it asks before creating
+  them. Then it runs your tests once to get a baseline.
 - For each task, it writes the test from the plan's case first and watches it
   fail. Then it writes the code and watches the test pass. It commits as the
   plan says.
@@ -161,10 +163,15 @@ Give it the concept title again, or leave it out to pick from a list.
 With several plans, `ap-implement` runs the first plan that is not finished, and
 says which one. You can also name one. A plan is finished once its tasks are
 done and reviewed and the merge request question is settled. If a push you
-agreed to did not go through, the next run comes back to it. Each plan has its
-own ledger (`ledger-2.md`) and failure notes (`failure-2-3.md`: plan 2, task 3),
-and works on its own branch (`export-csv-2`), which starts from the branch you
-are on. A single plan uses `ledger.md` and `failure-<N>.md`.
+agreed to did not go through, the next run comes back to it. If you run a
+finished plan again, the skill says it is finished and stops, unless the call
+asks for something new: `mr`, `push=trunk`, another `commits` setting or a
+different reviewer.
+
+Each plan has its own ledger (`ledger-2.md`) and failure notes
+(`failure-2-3.md`: plan 2, task 3), and works on its own branch
+(`export-csv-2`), which starts from the branch you are on. A single plan uses
+`ledger.md` and `failure-<N>.md`.
 
 ### Moving between steps
 
@@ -199,8 +206,11 @@ when nothing else sets it.
   tickets.
 
   To change the setting for a plan, add it to the `ap-implement` call, such as
-  `commits=never`. The skill explains the effect and asks you to confirm. Under
-  `never`, a merge request or a push needs your yes to commit first.
+  `commits=never`. The skill explains the effect and asks you to confirm. Once
+  work has started, this is the only way to change it: `ap-plan` leaves it alone.
+  If you switch to `single` or `per-task` after the last task, the finished work
+  is committed right away. Under `never`, a merge request or a push needs your
+  yes to commit first.
 - **`context`**: how later work avoids re-reading your whole codebase, which
   costs tokens. `notes` keeps a short summary file, `docs/architecture.md`
   (the architecture, the interfaces others use, what each plan finished, and
@@ -223,7 +233,8 @@ when nothing else sets it.
   Otherwise it runs as `subagent`. Default `inline`.
 - **`review`**: who reviews the whole branch, once, at the end. `frontier` uses
   the strongest model available in a fresh context, `local` uses a fresh context
-  of the same model, and `none` skips the review. Default `frontier`.
+  of the same model, and `none` skips the review. Default `frontier`. To have
+  finished work reviewed again, name a different reviewer on the call.
 - **`retries`**: how many attempts a failing task gets before the skill stops
   and writes a failure note. Default `3`.
 - **`base`**: the branch a merge request targets. Default: your trunk,

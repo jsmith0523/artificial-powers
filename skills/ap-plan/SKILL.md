@@ -51,7 +51,9 @@ result and `ap-implement` follows it, unless its call says otherwise.
   task its ledger marks complete. Once there is a ledger, tasks keep their
   numbers: its tickets and notes use them. A new task, or one with a different
   job, gets the next number that neither the plan nor the ledger has used, and
-  goes where it runs. A removed task has a ticket: say it stays open.
+  goes where it runs. A removed task has a ticket: say it stays open. Once
+  there is a ledger, leave Commits alone too: say `/ap-implement <title> <plan
+  file> commits=<new>` switches it.
   A later chunk is planned against the code as it is now and the earlier
   ledgers.
 - A plan has a `Waiting on:` line: instead of asking that, say what it waits
