@@ -258,10 +258,36 @@ branch naming rule from `AGENTS.md`.
 
 ### Install
 
-**Claude Code.** Copy the folders in `skills/` into `~/.claude/skills/` (all
-projects) or `.claude/skills/` (one project). Each skill sets
-`disable-model-invocation`, so Claude never loads one unless you call it. If you
-rename or remove a skill, delete the old folder.
+Use one of these ways, so you do not see each skill twice.
+
+**claude.ai.** This also covers Claude Code cloud sessions. Open
+[Customize > Plugins](https://claude.ai/customize/plugins), choose **Add > Add
+marketplace**, and enter `jsmith0523/artificial-powers`. Then add the
+`artificial-powers` plugin and start a new session. To update, select **Check
+for updates**, or turn on **Sync automatically**.
+
+**Claude Code, from GitHub.** Run these in your shell, then start a new session:
+
+```
+claude plugin marketplace add jsmith0523/artificial-powers
+claude plugin install artificial-powers@artificial-powers
+```
+
+Call a skill as `/artificial-powers:ap-define`. The short `/ap-define` also works
+unless another command has that name. To update, run these and start a new
+session:
+
+```
+claude plugin marketplace update artificial-powers
+claude plugin update artificial-powers@artificial-powers
+```
+
+**Claude Code, by hand.** Copy the folders in `skills/` into `~/.claude/skills/`
+(all projects) or `.claude/skills/` (one project). To update, copy them again. If
+a skill was renamed or removed, delete the old folder.
+
+Each skill sets `disable-model-invocation`, so Claude never loads one unless you
+call it.
 
 **Pi.** Install the repo as a package:
 

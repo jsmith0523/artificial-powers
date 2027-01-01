@@ -1,0 +1,14 @@
+{
+  "name": "artificial-powers",
+  "description": "Skills for building software with an AI agent.",
+  "owner": {
+    "name": "jsmith0523"
+  },
+  "plugins": [
+    {
+      "name": "artificial-powers",
+      "source": "./",
+      "description": "Define, plan and implement software with an AI agent, one step at a time."
+    }
+  ]
+}
