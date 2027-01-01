@@ -109,7 +109,7 @@ Default: <choice>  (or: No default.)
   an existing ticket, or `none`, with one line on why. `single` links its
   commit to it. `per-task` uses it as the parent ticket. The commit rule does
   not show how to link one: ask for the format.
-  It is never an option. Never guess one. Unknown: write `ticket: ?` and say
+  The ID is never an option. Never guess one. Unknown: write `ticket: ?` and say
   so. `per-task` with none: say no tickets will track the tasks, and ask
   `Commit per task without tickets?` No: ask for the ID or another setting.
   `per-task` also means `ap-implement` creates one child ticket per task

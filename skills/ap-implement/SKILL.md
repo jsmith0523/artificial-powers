@@ -70,9 +70,11 @@ line, `AGENTS.md`, default.
 - The argument is the concept title (a folder at `concept-dir`) or the path
   to that folder. No such folder, or no plan in it (`plan.md` or
   `plan-<P>.md`): say `No plan. Run /ap-plan first.` and stop.
-- Pick the first plan whose tasks are not all complete in its ledger. Say
-  which. `plan.md` has `ledger.md` and `failure-<N>.md`.
-  `plan-<P>.md` has `ledger-<P>.md` and `failure-<P>-<N>.md`. N is the task.
+- Pick the plan the user names, else the first that is not finished: its
+  ledger has a task not complete, or no `Done` line after the last one. All
+  finished: take the newest. Say which. `plan.md` has `ledger.md` and
+  `failure-<N>.md`. `plan-<P>.md` has `ledger-<P>.md` and
+  `failure-<P>-<N>.md`. N is the task.
 - Read the plan and `concept.md` from the folder. The concept doc is the
   authority. A conflict inside the plan is settled against it.
 - Say the settings you use, in one line.
@@ -96,17 +98,24 @@ line, `AGENTS.md`, default.
   else from `git ls-remote --symref origin HEAD`, else the only one of `main`
   and `master` that exists. Cannot tell: ask `Which branch is your trunk?` and
   add `Trunk: <branch>` to the ledger.
-- Run `git branch --show-current`. On the trunk or `base`: create a branch
-  before the first edit, named by the branch rule in `AGENTS.md`, else the
-  concept title, which is the folder's name, with `-<P>` for `plan-<P>.md`.
-  That needs no permission. Commit there only if the user said so in so many
-  words. Name the branch at the end.
 - Changes in the tree that this plan did not make, other than the files in
   the concept folder: stop and ask (commit, stash or go on). A file whose
   only change is line endings (LF vs CRLF) is not a change: check with
   `git diff --ignore-cr-at-eol --stat`, ignore those files, and never
   commit or restore them. Say you ignored them, and suggest a
   `.gitattributes` with `* text=auto eol=lf`.
+- The ledger's last `Branch:` line names the plan's branch. On another one:
+  `git switch` to it, which keeps uncommitted work. Refused, or the branch is
+  gone: stop and ask.
+- No such line: run `git branch --show-current`. On the trunk, `base` or a
+  branch another ledger names: create a branch from the current commit before
+  the first edit, named by the branch rule in `AGENTS.md`, else the concept
+  title, which is the folder's name, with `-<P>` for `plan-<P>.md`. That needs
+  no permission. Name taken: ask whether to use that branch or another name.
+  From another plan's branch: say a merge request will include that plan's
+  commits until they are merged. Work on the trunk or `base` only if the user
+  said so in so many words. Add `Branch: <branch> from <commit>` to the
+  ledger. Name the branch at the end.
 - Run the repo's tests once before Task 1. Failing: stop and ask whether to
   go on, except in one case. It failed solely because a test directory,
   package, config or test file that the plan lists does not exist yet, and
@@ -120,7 +129,8 @@ line, `AGENTS.md`, default.
   <plan file>`. If one exists, every task with a `Task N: complete` line is
   done. Resume at the first task without one. Trust the ledger and `git log`
   over your memory. The failure note for that task: read it first. Every
-  task complete: go to step 5.
+  task complete: go to step 5, or to step 6 if a `Final review:` line follows
+  the last task.
 - The plan's ticket is `?` and Commits is not `never`: ask for the ID, or
   `none`, and record it in the ledger. `none`: create no tickets, and commits
   link none.
@@ -201,9 +211,9 @@ line, `AGENTS.md`, default.
 - Run the whole test suite. Do the plan's closing steps, if any.
 - Reviewer: a fresh context, as set by `review`. `none`: skip and say so.
 - With a subagent tool, give it paths, not pasted text: the plan, the
-  concept doc, the ledger and the branch diff. No subagent tool: review it
-  yourself as a separate pass, write `Final review: self-review` in the
-  ledger and say it is weaker than a fresh reviewer.
+  concept doc, the ledger and the diff since the ledger's `Branch:` commit. No
+  subagent tool: review it yourself as a separate pass and say it is weaker
+  than a fresh reviewer.
 - The reviewer is read-only: give it a read-only tool set if the harness
   offers one. It may read files, run the test suite and run read-only git
   commands. It never edits, writes, commits or installs. Note `git status
@@ -222,12 +232,17 @@ line, `AGENTS.md`, default.
   `per-task`: one extra commit, naming the parent ticket. `single`: amend the
   plan's one commit. If that commit is already pushed: stop and ask. `never`:
   do not commit.
+- Add `Final review: <frontier, local, self-review or none>` to the ledger.
 
 ## 6. Report
 
 Say: branch name, tasks complete, who reviewed, `Rulings I made` (each with
 its cost if wrong), `Deferred minors`, and the ledger path. Then:
 `Implementation done: <branch>. Not pushed, not merged.`
+
+Add `Done` to the ledger once a push is agreed or ruled out, before the
+documents are committed. No one to answer: leave it out, so the next run asks
+again.
 
 The plan's Commits is `never`: say `Commits is never, so no merge request.`
 and stop here. The user asked for `mr` or `push=trunk`: ask instead, `That
@@ -253,15 +268,17 @@ step 6.
 - Run the whole suite. Red: say what fails and ask `Go on anyway?` Yes: name
   the failures in the merge request, or in your last message. No: stop.
   Nothing is pushed.
-- Commit the concept doc, the plan and its ledger, unless step 6 just did,
-  following the plan's commit message rule and `AGENTS.md`. `per-task`: one
-  extra commit. `single`: amend the plan's one commit. If that commit is
-  already pushed: stop and ask.
+- Merge request from the trunk or `base`: create a branch, named as in step 2,
+  and add its `Branch:` line to the ledger, with the commit the plan began
+  from.
+- Commit what is not yet committed of the concept doc, the plan and its
+  ledger, following the plan's commit message rule and `AGENTS.md`.
+  `per-task`: one extra commit. `single`: amend the plan's one commit. If that
+  commit is already pushed: stop and ask.
 - Straight to the trunk: run `git push origin HEAD:<trunk>`, from any branch.
   Say `Pushed to <trunk>: <commits>.` Stop. Rejected: say why and ask `Open a
-  merge request instead?` Yes: go on. No: stop.
-- Merge request from the trunk or `base`: create a branch first, named as in
-  step 2.
+  merge request instead?` Yes: create that branch if needed, amend the last
+  commit with its ledger line, and go on. No: stop.
 - Push with `git push -u origin <branch>`. Rejected: stop and report.
 - Open the merge request against `base` with `glab mr create`, else the link
   GitLab prints on push. Follow the repo's template and `AGENTS.md`.

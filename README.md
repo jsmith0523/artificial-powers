@@ -130,9 +130,9 @@ again.
 Give it the concept title again, or leave it out to pick from a list.
 
 - The skill creates a branch if you are on your trunk (the repo's default
-  branch, such as `main`) or the `base` branch, unless you told it to work
-  there. It asks if it cannot tell which branch is the trunk. Then it runs your
-  tests once to get a baseline.
+  branch, such as `main`), the `base` branch or another plan's branch, unless
+  you told it to work there. It asks if it cannot tell which branch is the
+  trunk. Then it runs your tests once to get a baseline.
 - For each task, it writes the test from the plan's case first and watches it
   fail. Then it writes the code and watches the test pass. It commits as the
   plan says.
@@ -141,7 +141,8 @@ Give it the concept title again, or leave it out to pick from a list.
 - With `per-task` commits, it first creates one child ticket per task under your
   parent ticket, using your tracker's command line tool.
 - It records each finished task in a ledger file. If you stop and run it again,
-  it picks up at the first unfinished task.
+  it switches back to the plan's branch and picks up at the first unfinished
+  task, or at the review or the merge request question if those are left.
 - At the end, a fresh reviewer checks the whole branch once. Serious findings
   are fixed, and the rest are noted in the ledger.
 - It reports what it did and asks whether to push the branch and open a GitLab
@@ -150,9 +151,11 @@ Give it the concept title again, or leave it out to pick from a list.
   never merges.
 
 With several plans, `ap-implement` runs the first plan that is not finished, and
-says which one. Each plan has its own ledger (`ledger-2.md`) and failure notes
-(`failure-2-3.md`: plan 2, task 3), and works on its own branch
-(`export-csv-2`). A single plan uses `ledger.md` and `failure-<N>.md`.
+says which one. You can also name one. A plan is finished once its tasks are
+done and reviewed and the merge request question is settled. Each plan has its
+own ledger (`ledger-2.md`) and failure notes (`failure-2-3.md`: plan 2, task 3),
+and works on its own branch (`export-csv-2`), which starts from the branch you
+are on. A single plan uses `ledger.md` and `failure-<N>.md`.
 
 ### Moving between steps
 
