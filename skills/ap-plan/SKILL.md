@@ -25,7 +25,7 @@ your message, then wait. Ask each question once.
 
 Set in a `## Artificial Powers` section of `AGENTS.md`, as `key: value`.
 Order: call argument, `AGENTS.md`, then ask (step 2). The plan records the
-result and `ap-implement` follows it.
+result and `ap-implement` follows it, unless its call says otherwise.
 
 - `commits`: `single` (one commit for the whole plan), `per-task` (one
   commit per task, each linked to its own child ticket) or `never`. No

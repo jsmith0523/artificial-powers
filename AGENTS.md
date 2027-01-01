@@ -4,6 +4,14 @@ Skills for building software with an AI agent: `ap-define`, `ap-plan`,
 `ap-implement`. The skills are in `skills/<name>/SKILL.md`. The `README.md`
 explains them to users.
 
+## Principles
+
+- **The user knows best.** A call can override any plan or earlier decision.
+  On a conflict, the skill says what the effect is, asks the user to confirm,
+  then does what they say.
+- **No forced overrides.** The skills are internally consistent: they never
+  produce settings that conflict, and never override the user's choice.
+
 ## Before committing
 
 Always ask the user before committing or pushing.

@@ -28,6 +28,18 @@ as call arguments (`key=value`). Order: call argument, the plan's `Execution`
 line, `AGENTS.md`, default.
 
 - `concept-dir`: as in `ap-define`.
+- `commits`: set in the plan (`ap-plan`). The call can switch it to any
+  setting. It differs from the one in force: say the effect below and that
+  commits and tickets already made stay, then ask `Switch commits from <old>
+  to <new>?` No: keep the old one. Yes: add `Commits: <new>` to the ledger.
+  The last such line replaces the plan's Commits, in later runs too. Without
+  `per-task`, `parallel` runs as `subagent`: say that too.
+  - `never`: no more commits or tickets, and no merge request.
+  - `single`: one commit at the last task, with all of the plan's uncommitted
+    work.
+  - `per-task`: one commit and one child ticket per remaining task. Finished
+    work not yet committed goes in one commit first. No parent ticket in the
+    plan: ask for it, or `none` for no tickets, and add it to the ledger line.
 - `context`: set in the plan (`ap-plan`). `none` or unset: skip the notes.
 - `implement`: `inline` (one context writes the test and the code),
   `subagent` (a fresh subagent writes the test, another writes the code) or
@@ -92,10 +104,11 @@ line, `AGENTS.md`, default.
   done. Resume at the first task without one. Trust the ledger and `git log`
   over your memory. The failure note for that task: read it first. Every
   task complete: go to step 5.
-- The plan's Commits is `per-task`: before Task 1, create one child ticket
-  per task under the parent ticket, named for the task, with the tracker's
-  CLI (for GitLab, `glab`). Cannot reach it: stop and ask. Record `Task N:
-  ticket <ID>` in the ledger. On a resume, create none the ledger has.
+- The plan's Commits is `per-task`: before the next task, create one child
+  ticket per remaining task under the parent ticket, named for the task, with
+  the tracker's CLI (for GitLab, `glab`). Cannot reach it: stop and ask.
+  Record `Task N: ticket <ID>` in the ledger. On a resume, create none the
+  ledger has.
 
 ## 3. Take one task at a time
 
@@ -154,7 +167,9 @@ line, `AGENTS.md`, default.
   names ran in this session and passed, you read the output, every
   `Expected:` was compared, and every deviation has a ruling. Then commit
   exactly as the plan's commit step says, naming the task's ticket. No
-  commit step: do not commit. Append `Task N: complete (<command>, exit 0,
+  commit step: do not commit. Commits was switched: commit when the new
+  setting says, with the plan's commit message rule, else the one in
+  `AGENTS.md`, else ask. Append `Task N: complete (<command>, exit 0,
   <last output line>)` to the ledger in the same call.
 - Do not check in between tasks. Stop only for: a destructive or
   irreversible action, a security-sensitive action, a side effect outside this

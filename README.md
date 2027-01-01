@@ -179,9 +179,14 @@ when nothing else sets it.
   final review go in one extra commit, under the parent ticket. The concept doc,
   plan and ledger go in one more commit if you open a merge request.
   `never` leaves all commits to you, so `ap-implement` opens no merge request,
-  even with `mr` on the call. There is no default: `ap-plan` asks. The
-  ticket ID is never an option, and is never guessed. The commit message rule is
-  read from `AGENTS.md`.
+  even with `mr` on the call. There is no default: `ap-plan` asks.
+  You can switch to any setting on an `ap-implement` call, such as
+  `commits=never`. If it differs from the plan, the skill tells you the effect
+  and asks you to confirm. Commits and tickets already made stay, and the ledger
+  keeps your choice for later runs. Switching to `per-task` asks for a parent
+  ticket if the plan has none, and you can answer `none` to go without tickets.
+  The ticket ID is never an option, and is never guessed. The commit message rule
+  is read from `AGENTS.md`.
 - **`context`**: how later work avoids re-reading your whole codebase, which
   costs tokens. `notes` keeps a short summary file, `docs/architecture.md`
   (the architecture, the interfaces others use, what each plan finished, and
