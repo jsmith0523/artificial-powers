@@ -8,7 +8,7 @@ description: >
   The only skill that writes tests and code. Needs the plan. Use only when
   the user calls /ap-implement or says "implement the plan", "build the
   plan".
-argument-hint: "[concept title] [key=value ...] [mr | push=trunk]"
+argument-hint: "[concept title] [plan file] [key=value ...] [mr | push=trunk]"
 disable-model-invocation: true
 ---
 
@@ -223,6 +223,8 @@ line, `AGENTS.md`, default.
 ## 5. Review the whole branch once
 
 - Run the whole test suite. Do the plan's closing steps, if any.
+- Commits is not `never`: commit any of the plan's work not yet committed, with
+  the plan's commit message rule and ticket.
 - Reviewer: a fresh context, as set by `review`. `none`: skip and say so.
 - With a subagent tool, give it paths, not pasted text: the plan, the
   concept doc, the ledger, the diff from the ledger's `Branch:` commit to the
@@ -256,9 +258,9 @@ its cost if wrong), `Deferred minors`, and the ledger path. Then:
 `Implementation done: <branch>. Not pushed, not merged.` Already pushed: say
 that instead.
 
-Unless the plan is already finished (step 1), add `Done` to the ledger once a
-push is agreed or ruled out, before the documents are committed. No one to
-answer: leave it out, so the next run asks again.
+Once a push is agreed or ruled out, add `Done` to the ledger, before the
+documents are committed. Skip it only if a `Done` already follows every line
+step 1 names. No one to answer: leave it out, so the next run asks again.
 
 A `Not pushed:` line with no `Done` after it: say why the push stopped. Unless
 `mr` is in the call, ask the question below for the push it names.
@@ -291,8 +293,8 @@ step 6. Any stop before the push is done: add `Not pushed: <mr or push=trunk>,
 - Merge request from the trunk or `base`: create a branch, named as in step 2,
   and add its `Branch:` line to the ledger, with the commit the plan began
   from.
-- Commit what is not yet committed of the concept doc, the plan and its
-  ledger, following the plan's commit message rule and `AGENTS.md`.
+- Commit what is not yet committed of the plan's work, the concept doc, the
+  plan and its ledger, following the plan's commit message rule and `AGENTS.md`.
   `per-task`: one extra commit. `single`: amend or commit as in step 5.
 - Straight to the trunk: run `git push origin HEAD:<trunk>`, from any branch.
   Say `Pushed to <trunk>: <commits>.` Stop. Rejected: say why and ask `Open a

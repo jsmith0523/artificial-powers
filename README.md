@@ -153,15 +153,17 @@ Give it the concept title again, or leave it out to pick from a list.
 - It records each finished task in a ledger file. If you stop and run it again,
   it switches back to the plan's branch and picks up at the first unfinished
   task, or at the review or the merge request question if those are left.
-- At the end, a fresh reviewer checks the whole branch once. Serious findings
-  are fixed, and the rest are noted in the ledger.
+- At the end, it commits any finished work that is not committed yet, unless
+  `commits` is `never`. Then a fresh reviewer checks the whole branch once.
+  Serious findings are fixed, and the rest are noted in the ledger.
 - It reports what it did and asks whether to push the branch and open a GitLab
   merge request. Add `mr` to the call to say yes in advance, or `push=trunk`
   to push straight to your trunk instead. It never pushes without your yes, and
   never merges.
 
 With several plans, `ap-implement` runs the first plan that is not finished, and
-says which one. You can also name one. A plan is finished once its tasks are
+says which one. To choose one yourself, name its file after the title:
+`/ap-implement export-csv plan-2.md`. A plan is finished once its tasks are
 done and reviewed and the merge request question is settled. If a push you
 agreed to did not go through, the next run comes back to it. If you run a
 finished plan again, the skill says it is finished and stops, unless the call
