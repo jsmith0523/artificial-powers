@@ -106,9 +106,10 @@ Default: <choice>  (or: No default.)
   CONTRIBUTING). Use it, word for word, in every commit step. Nothing found
   there: ask the user once.
 - **Parent ticket:** not a lettered choice. Ask for the ID, or `none`, with
-  one line on why. `per-task` needs it and `single` uses it if there is one.
+  one line on why. `per-task` and `single` use it if there is one.
   It is never an option. Never guess one. Unknown: write `ticket: ?` and say
-  so. `per-task` with none: ask again, or offer another setting.
+  so. `per-task` with none: say no tickets will track the tasks, and ask
+  `Commit per task without tickets?` No: ask for the ID or another setting.
   `per-task` also means `ap-implement` creates one child ticket per task
   under the parent. Choosing it is the yes.
 - **Context:** later plans re-read the codebase unless something tells them
@@ -160,7 +161,8 @@ the rest.
   that do not lead to each other may run together, so give them no shared
   file. Some may, and Commits is `per-task`: ask once whether to set
   `implement: parallel`, unless it is already set. `parallel` is set with
-  other Commits: say so and record `subagent`.
+  other Commits: say why they conflict, ask `Switch to per-task commits, or
+  keep <commits> and use subagent?` and record the answer.
 - Each task ends with something you can test on its own.
 - The work changes what a user sees or does: add a last task for the user
   guide. It updates the repo's existing guide or README, only the lines

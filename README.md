@@ -129,8 +129,8 @@ again.
 
 Give it the concept title again, or leave it out to pick from a list.
 
-- The skill creates a branch if you are on `main`, and runs your tests once to
-  get a baseline.
+- The skill creates a branch if you are on `main`, unless you told it to work
+  there, and runs your tests once to get a baseline.
 - For each task, it writes the test from the plan's case first and watches it
   fail. Then it writes the code and watches the test pass. It commits as the
   plan says.
@@ -173,13 +173,14 @@ when nothing else sets it.
 - **`commits`**: when `ap-implement` commits. `single` makes one commit for the
   whole plan, for when you want only one or can only make one (for example, your
   ticket cannot have child tickets). `per-task` makes one commit per task, after
-  its test passes. It needs the parent ticket ID, and `ap-implement` creates one
-  child ticket per task under it, so progress is tracked in your ticket system.
+  its test passes. With a parent ticket ID, `ap-implement` creates one child
+  ticket per task under it, so progress is tracked in your ticket system.
   Choosing `per-task` is your go-ahead for creating those tickets. Fixes from the
   final review go in one extra commit, under the parent ticket. The concept doc,
   plan and ledger go in one more commit if you open a merge request.
-  `never` leaves all commits to you, so `ap-implement` opens no merge request,
-  even with `mr` on the call. There is no default: `ap-plan` asks.
+  `never` leaves all commits to you, so `ap-implement` opens no merge request.
+  With `mr` on the call, it asks whether to commit everything in one commit and
+  open it. There is no default: `ap-plan` asks.
   You can switch to any setting on an `ap-implement` call, such as
   `commits=never`. If it differs from the plan, the skill tells you the effect
   and asks you to confirm. Commits and tickets already made stay, and the ledger
@@ -195,25 +196,30 @@ when nothing else sets it.
   adds a code-search tool (an MCP server or a local vector database) that the
   implementer queries before reading files. It is untested. `ap-plan` asks for
   the tool's name. `none` adds no work, but later plans may use many more
-  tokens. There is no default: `ap-plan` asks.
+  tokens. There is no default: `ap-plan` asks. An `ap-implement` call can switch
+  it for that run, once you confirm. That changes what is read, not the plan's
+  tasks.
 - **`implement`**: how much separates the test from the code, and whether tasks
   run at the same time. `inline` has one context write the test and then the
   code. `subagent` has one fresh subagent write the test and another fresh one
   write the code, and each retry gets a new implementer. Use it for weaker
   open-weight models, at a higher token cost. `parallel` is `subagent`, and
   also runs tasks the plan marks as independent at the same time, each in its
-  own worktree, then merges them one at a time. It needs `per-task` commits. With
-  any other `commits` setting, it runs as `subagent`. Default `inline`.
+  own worktree, then merges them one at a time. It needs `per-task` commits. If
+  you set `parallel` on a call without them, the skill offers to switch.
+  Otherwise it runs as `subagent`. Default `inline`.
 - **`review`**: who reviews the whole branch, once, at the end. `frontier` uses
   the strongest model available in a fresh context, `local` uses a fresh context
   of the same model, and `none` skips the review. Default `frontier`.
 - **`retries`**: how many attempts a failing task gets before the skill stops
   and writes a failure note. Default `3`.
-- **`base`**: the branch a merge request targets. Default: the plan's, else the
-  branch's upstream.
+- **`base`**: the branch a merge request targets. Default: the repo's default
+  branch.
 - **`mr`**: whether `ap-implement` offers to push and open a merge request at
-  the end. `ask` asks once and `never` does not ask. Default `ask`. The only
-  yes is the `mr` argument on the call, so a setting can never push for you.
+  the end. `ask` asks once and `never` does not ask. Default `ask`. Add `mr`
+  to the call to say yes in advance, or `mr=never` to skip the question. Only
+  `mr` on the call or your answer counts as a yes, so a saved setting can never
+  push for you.
 
 `ap-plan` offers to save the options you answer to `AGENTS.md`. It only writes
 the file if you say yes. The skills also read your commit message rule and

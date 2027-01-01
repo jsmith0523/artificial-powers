@@ -34,13 +34,18 @@ line, `AGENTS.md`, default.
   to <new>?` No: keep the old one. Yes: add `Commits: <new>` to the ledger.
   The last such line replaces the plan's Commits, in later runs too. Without
   `per-task`, `parallel` runs as `subagent`: say that too.
-  - `never`: no more commits or tickets, and no merge request.
+  - `never`: no more commits or tickets. A merge request needs a yes to
+    commit first.
   - `single`: one commit at the last task, with all of the plan's uncommitted
     work.
   - `per-task`: one commit and one child ticket per remaining task. Finished
     work not yet committed goes in one commit first. No parent ticket in the
     plan: ask for it, or `none` for no tickets, and add it to the ledger line.
 - `context`: set in the plan (`ap-plan`). `none` or unset: skip the notes.
+  The call can switch it for this run. It differs from the plan: say the effect
+  and ask `Switch context from <old> to <new>?` It changes what is read, not
+  the plan's tasks: a notes task still runs, and none is added.
+  `notes+search` with no tool in the plan: ask for it.
 - `implement`: `inline` (one context writes the test and the code),
   `subagent` (a fresh subagent writes the test, another writes the code) or
   `parallel` (`subagent`, with tasks the plan marks independent run at the
@@ -49,10 +54,10 @@ line, `AGENTS.md`, default.
 - `review`: `frontier` (the strongest model, fresh context), `local` (a
   fresh context of the same model) or `none`. Default `frontier`.
 - `retries`: attempts per failing task. Default 3.
-- `base`: the branch a merge request targets. Default: the plan's, else the
-  branch's upstream.
-- `mr`: `ask` or `never` in `AGENTS.md`. Default `ask`. The call argument
-  `mr` is a yes for this run. Nothing else is.
+- `base`: the branch a merge request targets. Default: the repo's default
+  branch.
+- `mr`: `ask` or `never`. Default `ask`. Only `mr` alone on the call, or a yes
+  in step 6, is a yes, and only for this run. A saved setting never is.
 
 ## 1. Read the plan and the settings
 
@@ -68,14 +73,18 @@ line, `AGENTS.md`, default.
 - Read the plan and `concept.md` from the folder. The concept doc is the
   authority. A conflict inside the plan is settled against it.
 - Say the settings you use, in one line.
-- The plan's `context` is `notes` or `notes+search`: read
+- `context` is `notes` or `notes+search`: read
   `docs/architecture.md` before Task 1, and give subagents its path. Read
-  other code only where a task needs it. `notes+search`: query the plan's
-  search tool before reading files. It cannot be reached: say so and read
-  files.
+  other code only where a task needs it. `notes+search`: query the search
+  tool before reading files. It cannot be reached: say so and read files.
 - `implement=subagent`, `parallel` or a fresh reviewer needs a subagent
   tool. None: say so, implement inline, and mark the review as a
-  self-review (step 5).
+  self-review (step 5). `implement` is not `inline`, or the call sets
+  `review`: ask first, `Go on inline, with a self-review?` No: stop.
+- `parallel` needs Commits `per-task`. Without it: if the call sets
+  `implement=parallel` and not `commits`, say uncommitted work cannot be merged
+  back and ask `Switch commits to per-task?` Yes: switch as in Options, without
+  asking again. Otherwise say so and run as `subagent`.
 
 ## 2. Branch and ledger
 
@@ -108,7 +117,8 @@ line, `AGENTS.md`, default.
   ticket per remaining task under the parent ticket, named for the task, with
   the tracker's CLI (for GitLab, `glab`). Cannot reach it: stop and ask.
   Record `Task N: ticket <ID>` in the ledger. On a resume, create none the
-  ledger has.
+  ledger has. Parent `?`: ask for the ID, or `none`, and record it in the
+  ledger. `none`: create no tickets, and commits name none.
 
 ## 3. Take one task at a time
 
@@ -125,8 +135,7 @@ line, `AGENTS.md`, default.
   constraints, never any implementation. The second implements from the
   task text, the frozen test's path, the interfaces it uses, any ledger
   rulings that touch them and the concept's constraints.
-- `implement=parallel`: needs Commits `per-task`. Otherwise say so and run as
-  `subagent`. Work in rounds. A round is every task not complete
+- `implement=parallel`: work in rounds. A round is every task not complete
   whose `After` tasks are all complete. Of tasks that share a file, only the
   lowest-numbered joins the round. Run each task as above in its own
   worktree and branch off the work branch (the harness's worktree tool, else
@@ -209,10 +218,13 @@ Say: branch name, tasks complete, who reviewed, `Rulings I made` (each with
 its cost if wrong), `Deferred minors`, and the ledger path. Then:
 `Implementation done: <branch>. Not pushed, not merged.`
 
-The plan's Commits is `never`: say `Nothing committed, so no merge request.`
-and stop here, even with `mr` in the call.
+The plan's Commits is `never`: say `Commits is never, so no merge request.`
+and stop here. With `mr` in the call, ask instead: `A merge request needs the
+work committed. Commit it all in one commit and open it?` No: stop here. Yes:
+add `Commits: single` to the ledger, commit all the plan's work with the
+concept doc, plan and ledger, and go to step 7.
 
-`mr` was in the call: go to step 7. `mr: never`: stop here. Otherwise ask
+`mr` alone in the call: go to step 7. `mr` is `never`: stop here. Otherwise ask
 once: `Push the branch and open a merge request?` No yes, or no one to
 answer: stop here.
 
@@ -221,11 +233,14 @@ answer: stop here.
 Run this step only on the user's yes: `mr` in the call, or their answer to
 the question above.
 
-- Run the whole suite. Red: stop and report. Nothing is pushed.
+- Run the whole suite. Red: say what fails and ask `Open the merge request
+  anyway?` Yes: name the failures in its description. No: stop. Nothing is
+  pushed.
 - Commit the concept doc, the plan and its ledger, following the plan's
   commit message rule and `AGENTS.md`. `per-task`: one extra commit.
   `single`: amend the plan's one commit. If that commit is already pushed:
   stop and ask.
+- On main: create a branch first, named as in step 2. Never push main.
 - Push with `git push -u origin <branch>`. Rejected: stop and report.
 - Open the merge request against `base` with `glab mr create`, else the link
   GitLab prints on push. Follow the repo's template and `AGENTS.md`. Not sure
@@ -236,7 +251,7 @@ the question above.
 
 ## Never
 
-- Edit on main.
+- Edit on main, unless the user said so in so many words.
 - Overwrite a doc that exists (the ledger, a failure note). Append or edit
   only the lines that need to change.
 - Push or open a merge request without the user's yes for step 7.
