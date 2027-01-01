@@ -54,9 +54,11 @@ result and `ap-implement` follows it, unless its call says otherwise.
   goes where it runs. A removed task has a ticket: say it stays open.
   A later chunk is planned against the code as it is now and the earlier
   ledgers.
-- That plan has a `Waiting on:` line: instead of asking that, say what it waits
+- A plan has a `Waiting on:` line: instead of asking that, say what it waits
   on and ask what the spike found out, or `none` to go on with the assumption
   marked `my call`. Add the answer, remove the line and go on from its step.
+- A plan has no tasks and no such line: go on with it from the first thing not
+  settled.
 - The concept has a `Waiting on:` line: say what it waits on and ask `Plan it
   anyway?`
 - `docs/architecture.md` exists: read it first. Trust it, and read only
@@ -70,9 +72,16 @@ result and `ap-implement` follows it, unless its call says otherwise.
   test spike (a small, throwaway experiment) would find out, and ask once:
   `Do you want a test spike first?` Yes: save what is settled and what is still
   open in the plan file, with this line under the title: `Waiting on:
-  spike-<topic>, <what it must find out>, at step <N>`. Nothing settled yet:
-  write no file. Say `Next: /ap-define spike-<topic>: <what it must find out>`
-  and stop. No: go on and mark the assumption `my call`.
+  spike-<topic>, <what it must find out>, at step <N>`. Scope not chosen
+  yet: name the file as the next plan, and rename it once the scope is chosen,
+  if needed. Say `Next: /ap-define spike-<topic>: <what it must find out>` and
+  stop. No: go on and mark the assumption `my call`.
+- "Skip the questions", at any step: ask nothing more. Settle the rest
+  yourself, marked `my call`. Options not set that have no default: the first
+  chunk, `commits: never` and `context: none`.
+- "Just build it", at any step: say this means no plan or ledger, and ask
+  `Build it now, or finish the plan with my own choices?` Build: this skill
+  ends. Build it from the concept. Plan: as for "skip the questions".
 - Whatever the doc leaves to the plan is yours to decide: detailed design,
   interfaces, files, the case per task, order of work. Mark each `my call`.
 
@@ -293,8 +302,9 @@ decide when to change the plan or move on.
 
 ## Never
 
-- Write code of any kind: product code, tests, scaffolding, config or
-  snippets. Define signatures and commands only.
+- Write code of any kind before the user ends this skill (step 1): product
+  code, tests, scaffolding, config or snippets. Define signatures and commands
+  only.
 - Install anything or run a commit. Edit `AGENTS.md` without a yes.
 - Overwrite a doc that exists. Edit only the lines that need to change.
 - Write plan prose in anything but plain English: short sentences, everyday

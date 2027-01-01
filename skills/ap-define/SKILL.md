@@ -76,6 +76,12 @@ Order: call argument, `AGENTS.md`, default.
   it must find out>, at step <N>`. Give the path, say `Next: /ap-define
   spike-<topic>: <what it must find out>` and stop. No: go on and mark the
   assumption `my call`.
+- "Skip the questions", at any step: ask nothing more. Settle the rest
+  yourself, marked `my call`, and go to step 5.
+- "Just build it", at any step: say this means no concept, plan or ledger, and
+  ask `Build it now, or write the concept from what we have?` Build: this
+  skill ends. Say any significant how-choice (language, platform) in one line
+  and build it. Concept: as for "skip the questions".
 
 ## 3. Design choices, only where needed
 
@@ -169,16 +175,14 @@ itself is not a blocker. None: say `No blockers to planning.`
 
 ## Never
 
-- Write code of any kind, in the doc or outside it: product code, tests,
-  examples, scaffolding or config. Define interfaces, never bodies. Install
-  anything or create a project. Reading and exploring are fine.
+- Write code of any kind before the user ends this skill (step 2), in the doc
+  or outside it: product code, tests, examples, scaffolding or config. Define
+  interfaces, never bodies. Install anything or create a project. Reading and
+  exploring are fine.
 - Write out a design for an obvious or simple part.
 - Overwrite a doc that exists. Edit only the lines that need to change.
 - Write the doc in anything but plain English: short sentences, everyday
   words. Explain a term the user did not use once, in a few words.
 - Fill in a default silently. A default they never heard cannot be rejected.
-- Keep going when they say "skip the questions" or "just build it": say any
-  significant how-choice (language, platform) in one line and do what they
-  asked. This skill is done.
 
 Writes one concept doc and changes nothing else.

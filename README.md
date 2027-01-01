@@ -87,6 +87,10 @@ It writes no code. You decide when it is done: ask for changes, edit the file
 yourself, or move on to the next skill. To change the concept later, run
 `/ap-define export-csv` again.
 
+Say "skip the questions" and it writes the concept with its own choices, marked
+`my call`. Say "just build it" and it asks you to confirm, then ends and builds
+without a concept, plan or ledger. Both also work in `ap-plan`.
+
 ### 2. Plan the work: `/ap-plan export-csv`
 
 Give it the concept title, or leave it out to pick from a list.

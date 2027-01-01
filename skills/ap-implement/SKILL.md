@@ -77,8 +77,9 @@ line, `AGENTS.md`, default.
   `ledger-<P>.md` and `failure-<P>-<N>.md`. N is the task.
 - Read the plan and `concept.md` from the folder. The concept doc is the
   authority. A conflict inside the plan is settled against it.
-- The plan has a `Waiting on:` line: say what it waits on. It has tasks: ask
-  `Implement it anyway?` None: suggest `/ap-plan <title>` and stop.
+- The plan has no tasks: say `Plan not finished. Run /ap-plan <title>.` and
+  stop. It has tasks and a `Waiting on:` line: say what it waits on and ask
+  `Implement it anyway?`
 - Say the settings you use, in one line.
 - `context` is `notes` or `notes+search`: read
   `docs/architecture.md` before Task 1, and give subagents its path. Read
