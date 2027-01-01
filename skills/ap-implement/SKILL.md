@@ -4,11 +4,11 @@ description: >
   Implement an ap-plan task by task: test first, retry a failing
   task up to a cap, keep a ledger, then one fresh review of the whole branch.
   Inline by default; subagents, parallel tasks and the reviewer are options.
-  Optionally pushes the branch and opens a merge request, only when asked.
+  Optionally opens a merge request or pushes to the trunk, only when asked.
   The only skill that writes tests and code. Needs the plan. Use only when
   the user calls /ap-implement or says "implement the plan", "build the
   plan".
-argument-hint: "[concept title] [key=value ...] [mr]"
+argument-hint: "[concept title] [key=value ...] [mr | push=trunk]"
 disable-model-invocation: true
 ---
 
@@ -33,14 +33,16 @@ line, `AGENTS.md`, default.
   commits and tickets already made stay, then ask `Switch commits from <old>
   to <new>?` No: keep the old one. Yes: add `Commits: <new>` to the ledger.
   The last such line replaces the plan's Commits, in later runs too. Without
-  `per-task`, `parallel` runs as `subagent`: say that too.
-  - `never`: no more commits or tickets. A merge request needs a yes to
-    commit first.
+  `per-task`, `parallel` runs as `subagent`: say that too. Switching to
+  `single` or `per-task` with no ticket in the plan: ask for an existing one,
+  or `none`, and add it to the ledger line. The commit rule does not show how
+  to link one: ask for the format.
+  - `never`: no more commits or tickets. A merge request or a push needs a yes
+    to commit first.
   - `single`: one commit at the last task, with all of the plan's uncommitted
-    work.
+    work, linked to the ticket.
   - `per-task`: one commit and one child ticket per remaining task. Finished
-    work not yet committed goes in one commit first. No parent ticket in the
-    plan: ask for it, or `none` for no tickets, and add it to the ledger line.
+    work not yet committed goes in one commit first. The ticket is the parent.
 - `context`: set in the plan (`ap-plan`). `none` or unset: skip the notes.
   The call can switch it for this run. It differs from the plan: say the effect
   and ask `Switch context from <old> to <new>?` It changes what is read, not
@@ -54,10 +56,11 @@ line, `AGENTS.md`, default.
 - `review`: `frontier` (the strongest model, fresh context), `local` (a
   fresh context of the same model) or `none`. Default `frontier`.
 - `retries`: attempts per failing task. Default 3.
-- `base`: the branch a merge request targets. Default: the repo's default
-  branch.
+- `base`: the branch a merge request targets. Default: the trunk (step 2).
 - `mr`: `ask` or `never`. Default `ask`. Only `mr` alone on the call, or a yes
   in step 6, is a yes, and only for this run. A saved setting never is.
+- `push`: `push=trunk`, only on the call: push straight to the trunk, with no
+  merge request, once the user confirms in step 6. A saved one does nothing.
 
 ## 1. Read the plan and the settings
 
@@ -88,11 +91,16 @@ line, `AGENTS.md`, default.
 
 ## 2. Branch and ledger
 
-- Run `git branch --show-current`. On `main` or `master`: create a branch
+- Find the trunk: the ledger's `Trunk:` line, else the default branch from
+  `git symbolic-ref --short refs/remotes/origin/HEAD` without its `origin/`,
+  else from `git ls-remote --symref origin HEAD`, else the only one of `main`
+  and `master` that exists. Cannot tell: ask `Which branch is your trunk?` and
+  add `Trunk: <branch>` to the ledger.
+- Run `git branch --show-current`. On the trunk or `base`: create a branch
   before the first edit, named by the branch rule in `AGENTS.md`, else the
   concept title, which is the folder's name, with `-<P>` for `plan-<P>.md`.
-  That needs no permission. Commit on main only if the user said so in so
-  many words. Name the branch at the end.
+  That needs no permission. Commit there only if the user said so in so many
+  words. Name the branch at the end.
 - Changes in the tree that this plan did not make, other than the files in
   the concept folder: stop and ask (commit, stash or go on). A file whose
   only change is line endings (LF vs CRLF) is not a change: check with
@@ -113,12 +121,14 @@ line, `AGENTS.md`, default.
   done. Resume at the first task without one. Trust the ledger and `git log`
   over your memory. The failure note for that task: read it first. Every
   task complete: go to step 5.
+- The plan's ticket is `?` and Commits is not `never`: ask for the ID, or
+  `none`, and record it in the ledger. `none`: create no tickets, and commits
+  link none.
 - The plan's Commits is `per-task`: before the next task, create one child
   ticket per remaining task under the parent ticket, named for the task, with
   the tracker's CLI (for GitLab, `glab`). Cannot reach it: stop and ask.
   Record `Task N: ticket <ID>` in the ledger. On a resume, create none the
-  ledger has. Parent `?`: ask for the ID, or `none`, and record it in the
-  ledger. `none`: create no tickets, and commits name none.
+  ledger has.
 
 ## 3. Take one task at a time
 
@@ -175,11 +185,12 @@ line, `AGENTS.md`, default.
 - A task is complete only when the tests (or a guide or notes task's check) it
   names ran in this session and passed, you read the output, every
   `Expected:` was compared, and every deviation has a ruling. Then commit
-  exactly as the plan's commit step says, naming the task's ticket. No
-  commit step: do not commit. Commits was switched: commit when the new
-  setting says, with the plan's commit message rule, else the one in
-  `AGENTS.md`, else ask. Append `Task N: complete (<command>, exit 0,
-  <last output line>)` to the ledger in the same call.
+  exactly as the plan's commit step says, linking the plan's ticket under
+  `single`, the task's under `per-task`. No commit step: do not commit.
+  Commits was switched: commit when the new setting says, with the plan's
+  commit message rule, else the one in `AGENTS.md`, else ask. Append `Task N:
+  complete (<command>, exit 0, <last output line>)` to the ledger in the same
+  call.
 - Do not check in between tasks. Stop only for: a destructive or
   irreversible action, a security-sensitive action, a side effect outside this
   branch (merge, push to a shared branch, publish), a plan so broken every way
@@ -219,39 +230,48 @@ its cost if wrong), `Deferred minors`, and the ledger path. Then:
 `Implementation done: <branch>. Not pushed, not merged.`
 
 The plan's Commits is `never`: say `Commits is never, so no merge request.`
-and stop here. With `mr` in the call, ask instead: `A merge request needs the
-work committed. Commit it all in one commit and open it?` No: stop here. Yes:
-add `Commits: single` to the ledger, commit all the plan's work with the
-concept doc, plan and ledger, and go to step 7.
+and stop here. The user asked for `mr` or `push=trunk`: ask instead, `That
+needs the work committed. Commit it all in one commit?` No: stop here. Yes:
+switch to `single` as in Options, without confirming again, commit all the
+plan's work with the concept doc, plan and ledger, and go on.
+
+`push=trunk` in the call, or the user asks for it in words: say which commits
+it adds to the trunk, with the documents, and that it skips the merge request
+and its review. Ask `Push straight to <trunk>?`, or with `mr` also in the
+call, `Push straight to <trunk>, or open a merge request?` Go to step 7 with
+their choice. No, or no one to answer: stop here.
 
 `mr` alone in the call: go to step 7. `mr` is `never`: stop here. Otherwise ask
 once: `Push the branch and open a merge request?` No yes, or no one to
 answer: stop here.
 
-## 7. Merge request, only if asked
+## 7. Push, only if asked
 
-Run this step only on the user's yes: `mr` in the call, or their answer to
-the question above.
+Run this step only on the user's yes: `mr` in the call, or their answer in
+step 6.
 
-- Run the whole suite. Red: say what fails and ask `Open the merge request
-  anyway?` Yes: name the failures in its description. No: stop. Nothing is
-  pushed.
-- Commit the concept doc, the plan and its ledger, following the plan's
-  commit message rule and `AGENTS.md`. `per-task`: one extra commit.
-  `single`: amend the plan's one commit. If that commit is already pushed:
-  stop and ask.
-- On main: create a branch first, named as in step 2. Never push main.
+- Run the whole suite. Red: say what fails and ask `Go on anyway?` Yes: name
+  the failures in the merge request, or in your last message. No: stop.
+  Nothing is pushed.
+- Commit the concept doc, the plan and its ledger, unless step 6 just did,
+  following the plan's commit message rule and `AGENTS.md`. `per-task`: one
+  extra commit. `single`: amend the plan's one commit. If that commit is
+  already pushed: stop and ask.
+- Straight to the trunk: run `git push origin HEAD:<trunk>`, from any branch.
+  Say `Pushed to <trunk>: <commits>.` Stop. Rejected: say why and ask `Open a
+  merge request instead?` Yes: go on. No: stop.
+- Merge request from the trunk or `base`: create a branch first, named as in
+  step 2.
 - Push with `git push -u origin <branch>`. Rejected: stop and report.
 - Open the merge request against `base` with `glab mr create`, else the link
-  GitLab prints on push. Follow the repo's template and `AGENTS.md`. Not sure
-  of the base: ask.
+  GitLab prints on push. Follow the repo's template and `AGENTS.md`.
 - Description: what the concept doc says the change does and why, and the
   test result (the command and its last output line).
 - Say: `Merge request opened: <url>. Branch kept.` Stop.
 
 ## Never
 
-- Edit on main, unless the user said so in so many words.
+- Edit on the trunk or `base`, unless the user said so in so many words.
 - Overwrite a doc that exists (the ledger, a failure note). Append or edit
   only the lines that need to change.
 - Push or open a merge request without the user's yes for step 7.

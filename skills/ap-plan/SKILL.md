@@ -67,7 +67,7 @@ result and `ap-implement` follows it, unless its call says otherwise.
 
 ## 2. Ask the options
 
-Ask one option per message, in this order: scope, commits, parent ticket,
+Ask one option per message, in this order: scope, commits, ticket,
 then context, then the shortcut for `implement`, `review` and `retries`.
 Skip any that the user, the concept doc, `AGENTS.md` or a call argument
 already set, and list the skipped ones in one line first. Use the
@@ -105,8 +105,10 @@ Default: <choice>  (or: No default.)
   from `AGENTS.md`, and from any file it points to (a commit guide,
   CONTRIBUTING). Use it, word for word, in every commit step. Nothing found
   there: ask the user once.
-- **Parent ticket:** not a lettered choice. Ask for the ID, or `none`, with
-  one line on why. `per-task` and `single` use it if there is one.
+- **Ticket:** not a lettered choice. Skip it under `never`. Ask for the ID of
+  an existing ticket, or `none`, with one line on why. `single` links its
+  commit to it. `per-task` uses it as the parent ticket. The commit rule does
+  not show how to link one: ask for the format.
   It is never an option. Never guess one. Unknown: write `ticket: ?` and say
   so. `per-task` with none: say no tickets will track the tasks, and ask
   `Commit per task without tickets?` No: ask for the ID or another setting.
@@ -208,7 +210,8 @@ show only what changed. No one to answer: go on and say so.
 - [ ] **Step 4: Run it, see it pass**
   Run: `<command>`  Expected: PASS
 - [ ] **Step 5: Commit**  <only as agreed in step 2: the command and
-  message, naming the task's ticket under `per-task`>
+  message, linking the plan's ticket under `single`, the task's under
+  `per-task`>
 ````
 
 - **Interfaces** names every interface, class, function or command the task
@@ -240,8 +243,8 @@ Start the doc with `# Plan: <title>` (the concept title, unchanged), or
 `# Plan <P>: <title>` for a numbered plan. Then **Goal** (one sentence),
 **Scope** (the part of the concept this plan covers), **Concept** (the doc
 path), **Approach** (two or three sentences), **Stack**, **Commits** (the agreed
-setting, the commit rule and the parent ticket) and **Execution** in one
-line, for example:
+setting, the commit rule with its ticket format, and the ticket) and
+**Execution** in one line, for example:
 `implement: inline · review: frontier · retries: 3 · context: notes`. With
 `notes+search`, add the tool and how to call it.
 

@@ -19,7 +19,7 @@ name. None of them starts on its own.
 |---|---|---|---|
 | `ap-define` | what you want to build, or a concept title to revise | Asks questions one at a time, plays your answers back, settles the few design choices that matter. Stops once the file is written. | `concept.md` |
 | `ap-plan` | the concept title | Turns the concept into files, exact interface definitions and tasks, with one test case per task. Stops once the file is written. | `plan.md`, or `plan-1.md`, `plan-2.md` when the work is split |
-| `ap-implement` | the concept title | Writes the test, then the code, task by task. Retries a failing task up to a cap, then stops. One fresh review of the whole branch at the end. Pushes and opens a merge request only if you ask. | code, tests, a ledger, failure notes |
+| `ap-implement` | the concept title | Writes the test, then the code, task by task. Retries a failing task up to a cap, then stops. One fresh review of the whole branch at the end. Opens a merge request or pushes to your trunk only if you ask. | code, tests, a ledger, failure notes |
 
 Every concept gets a short title, such as `export-csv`. You pass that title to
 the next skill. All files for one piece of work live in one folder named for
@@ -89,7 +89,7 @@ yourself, or move on to the next skill. To change the concept later, run
 Give it the concept title, or leave it out to pick from a list.
 
 - The skill reads `concept.md` and the code. Then it asks about the options one
-  at a time. The order is: scope, how to commit, your parent ticket ID, how later work
+  at a time. The order is: scope, how to commit, your ticket ID, how later work
   learns the codebase (the notes file question), and then
   one question offering the defaults for `implement`, `review` and `retries`.
   Each question describes the option in plain words (it never assumes you know
@@ -129,8 +129,10 @@ again.
 
 Give it the concept title again, or leave it out to pick from a list.
 
-- The skill creates a branch if you are on `main`, unless you told it to work
-  there, and runs your tests once to get a baseline.
+- The skill creates a branch if you are on your trunk (the repo's default
+  branch, such as `main`) or the `base` branch, unless you told it to work
+  there. It asks if it cannot tell which branch is the trunk. Then it runs your
+  tests once to get a baseline.
 - For each task, it writes the test from the plan's case first and watches it
   fail. Then it writes the code and watches the test pass. It commits as the
   plan says.
@@ -143,8 +145,9 @@ Give it the concept title again, or leave it out to pick from a list.
 - At the end, a fresh reviewer checks the whole branch once. Serious findings
   are fixed, and the rest are noted in the ledger.
 - It reports what it did and asks whether to push the branch and open a GitLab
-  merge request. Add `mr` to the call to say yes in advance. It never pushes
-  or merges without that yes.
+  merge request. Add `mr` to the call to say yes in advance, or `push=trunk`
+  to push straight to your trunk instead. It never pushes without your yes, and
+  never merges.
 
 With several plans, `ap-implement` runs the first plan that is not finished, and
 says which one. Each plan has its own ledger (`ledger-2.md`) and failure notes
@@ -170,24 +173,22 @@ when nothing else sets it.
 - **`concept-dir`**: where each concept's files are kept. A path that uses
   `<title>`. Default `docs/<title>/`. Set it if your repo keeps documents
   elsewhere.
-- **`commits`**: when `ap-implement` commits. `single` makes one commit for the
-  whole plan, for when you want only one or can only make one (for example, your
-  ticket cannot have child tickets). `per-task` makes one commit per task, after
-  its test passes. With a parent ticket ID, `ap-implement` creates one child
-  ticket per task under it, so progress is tracked in your ticket system.
-  Choosing `per-task` is your go-ahead for creating those tickets. Fixes from the
-  final review go in one extra commit, under the parent ticket. The concept doc,
-  plan and ledger go in one more commit if you open a merge request.
-  `never` leaves all commits to you, so `ap-implement` opens no merge request.
-  With `mr` on the call, it asks whether to commit everything in one commit and
-  open it. There is no default: `ap-plan` asks.
-  You can switch to any setting on an `ap-implement` call, such as
-  `commits=never`. If it differs from the plan, the skill tells you the effect
-  and asks you to confirm. Commits and tickets already made stay, and the ledger
-  keeps your choice for later runs. Switching to `per-task` asks for a parent
-  ticket if the plan has none, and you can answer `none` to go without tickets.
-  The ticket ID is never an option, and is never guessed. The commit message rule
-  is read from `AGENTS.md`.
+- **`commits`**: when `ap-implement` commits. There is no default: `ap-plan`
+  asks.
+
+  | Setting | Commits | Ticket |
+  |---|---|---|
+  | `single` | One for the whole plan | Linked to an existing ticket, if you give one |
+  | `per-task` | One per task, plus one for review fixes and one for the documents if you open a merge request or push | Creates a child ticket per task, if you give a parent ticket |
+  | `never` | None. You commit | None |
+
+  Commits follow the commit message rule in your `AGENTS.md`, including how it
+  links tickets. Choosing `per-task` is your go-ahead for creating the child
+  tickets.
+
+  To change the setting for a plan, add it to the `ap-implement` call, such as
+  `commits=never`. The skill explains the effect and asks you to confirm. Under
+  `never`, a merge request or a push needs your yes to commit first.
 - **`context`**: how later work avoids re-reading your whole codebase, which
   costs tokens. `notes` keeps a short summary file, `docs/architecture.md`
   (the architecture, the interfaces others use, what each plan finished, and
@@ -213,13 +214,18 @@ when nothing else sets it.
   of the same model, and `none` skips the review. Default `frontier`.
 - **`retries`**: how many attempts a failing task gets before the skill stops
   and writes a failure note. Default `3`.
-- **`base`**: the branch a merge request targets. Default: the repo's default
-  branch.
+- **`base`**: the branch a merge request targets. Default: your trunk,
+  which is the repo's default branch.
 - **`mr`**: whether `ap-implement` offers to push and open a merge request at
   the end. `ask` asks once and `never` does not ask. Default `ask`. Add `mr`
   to the call to say yes in advance, or `mr=never` to skip the question. Only
   `mr` on the call or your answer counts as a yes, so a saved setting can never
   push for you.
+- **`push`**: add `push=trunk` to an `ap-implement` call to push the work
+  straight to your trunk, with no merge request. The skill says which commits it
+  would add and asks you to confirm. If the remote refuses, it offers a merge
+  request instead. It never force-pushes. It works only on the call, so a saved
+  setting can never push for you.
 
 `ap-plan` offers to save the options you answer to `AGENTS.md`. It only writes
 the file if you say yes. The skills also read your commit message rule and
