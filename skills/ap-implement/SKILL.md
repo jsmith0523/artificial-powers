@@ -77,6 +77,8 @@ line, `AGENTS.md`, default.
   `ledger-<P>.md` and `failure-<P>-<N>.md`. N is the task.
 - Read the plan and `concept.md` from the folder. The concept doc is the
   authority. A conflict inside the plan is settled against it.
+- The plan has a `Waiting on:` line: say what it waits on. It has tasks: ask
+  `Implement it anyway?` None: suggest `/ap-plan <title>` and stop.
 - Say the settings you use, in one line.
 - `context` is `notes` or `notes+search`: read
   `docs/architecture.md` before Task 1, and give subagents its path. Read
@@ -99,7 +101,7 @@ line, `AGENTS.md`, default.
   and `master` that exists. Cannot tell: ask `Which branch is your trunk?` and
   add `Trunk: <branch>` to the ledger.
 - Changes in the tree that this plan did not make, other than the files in
-  the concept folder: stop and ask (commit, stash or go on). A file whose
+  concept folders: stop and ask (commit, stash or go on). A file whose
   only change is line endings (LF vs CRLF) is not a change: check with
   `git diff --ignore-cr-at-eol --stat`, ignore those files, and never
   commit or restore them. Say you ignored them, and suggest a
@@ -113,9 +115,11 @@ line, `AGENTS.md`, default.
   title, which is the folder's name, with `-<P>` for `plan-<P>.md`. That needs
   no permission. Name taken: ask whether to use that branch or another name.
   From another plan's branch: say a merge request will include that plan's
-  commits until they are merged. Work on the trunk or `base` only if the user
-  said so in so many words. Add `Branch: <branch> from <commit>` to the
-  ledger. Name the branch at the end.
+  commits until they are merged. From a spike's branch (its ledger is in a
+  `spike-` folder): create it from the commit that ledger's `Branch:` line
+  names, because a spike is thrown away. Work on the trunk or `base` only if
+  the user said so in so many words. Add `Branch: <branch> from <commit>` to
+  the ledger. Name the branch at the end.
 - Run the repo's tests once before Task 1. Failing: stop and ask whether to
   go on, except in one case. It failed solely because a test directory,
   package, config or test file that the plan lists does not exist yet, and
@@ -157,11 +161,11 @@ line, `AGENTS.md`, default.
   rulings that touch them and the concept's constraints.
 - `implement=parallel`: work in rounds. A round is every task not complete
   whose `After` tasks are all complete. Of tasks that share a file, only the
-  lowest-numbered joins the round. Run each task as above in its own
+  first in the plan joins the round. Run each task as above in its own
   worktree and branch off the work branch (the harness's worktree tool, else
   `git worktree add`, in a git-ignored folder), committing there as the plan
   says. When the round ends, merge the branches into the work branch one at
-  a time in task order, running the suite after each. A conflict or a red
+  a time in plan order, running the suite after each. A conflict or a red
   suite: stop and write the failure note, keep the worktrees. Only you write
   the ledger, after the merge. A task at the retry cap stops the run once
   the round ends.

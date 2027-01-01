@@ -64,7 +64,10 @@ Describe what you want, in a sentence or a paragraph.
 - It plays your answers back in short chunks so you can correct them.
 - If it cannot tell whether something will work, it says so and offers a test
   spike: a small, throwaway experiment, run as its own concept with a title such
-  as `spike-topic`. `ap-plan` does the same for anything the plan rests on.
+  as `spike-topic`. It saves your answers so far first. The spike is a separate
+  effort: once you have learned what you need, run the skill again with the
+  original title. It asks what you found out and goes on from where it stopped.
+  `ap-plan` does the same for anything the plan rests on.
 - Only where a part has a real choice, it sketches two or three approaches and
   recommends one. Simple parts get no design.
 - Before writing, it walks a checklist of decisions so none is made quietly:

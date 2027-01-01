@@ -35,6 +35,10 @@ Order: call argument, `AGENTS.md`, default.
   `concept.md`) or a description of what to build. A title: read that concept
   doc, ask what they want to change, edit it, and go to step 6. Go back to
   an earlier step only if the change needs it.
+- That concept has a `Waiting on:` line: instead of asking what to change, say
+  what it waits on and ask what the spike found out, or `none` to go on with
+  the assumption marked `my call`. Add the answer, remove the line and go on
+  from its step.
 - Read the request, then the code and context it points at: README, named
   files, earlier chat. Keep reading until you can say how the relevant parts
   work today and what the change would touch.
@@ -67,9 +71,11 @@ Order: call argument, `AGENTS.md`, default.
   limit works as assumed, and the answer changes what gets built. At any
   step: say what is unknown and what a test spike (a small, throwaway
   experiment) would find out, and ask once: `Do you want a test spike
-  first?` Yes: keep this concept as it is, stop, and suggest running
-  `/ap-define` with the title `spike-<topic>` as a new concept. No: go on
-  and mark the assumption `my call`.
+  first?` Yes: save what is settled and what is still open in `concept.md`, as
+  in step 5, with this line under the title: `Waiting on: spike-<topic>, <what
+  it must find out>, at step <N>`. Give the path, say `Next: /ap-define
+  spike-<topic>: <what it must find out>` and stop. No: go on and mark the
+  assumption `my call`.
 
 ## 3. Design choices, only where needed
 
